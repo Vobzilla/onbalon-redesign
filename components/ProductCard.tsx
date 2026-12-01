@@ -22,6 +22,7 @@ const PILL_CLASS: Record<Category, string> = {
   'Dekoracje balonowe':   'pill-dekoracje',
   'Hello Baby':           'pill-hello-baby',
   'Małe Zestawy':         'pill-male-zestawy',
+  'Walentynki':           'pill-walentynki',
 }
 
 // `sizes` for the card photo = the card's real width at each breakpoint of
