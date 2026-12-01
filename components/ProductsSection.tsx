@@ -27,9 +27,14 @@ function mixByCategory(products: ProductWithDetails[]): ProductWithDetails[] {
 type Props = { products: ProductWithDetails[] }
 
 export default function ProductsSection({ products }: Props) {
-  const [activeFilter, setActiveFilter] = useState<Category | null>(null)
+  const [selectedFilter, setSelectedFilter] = useState<Category | null>(null)
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const { added, handleAdd } = useAddToCart('catalog')
+
+  // Only categories with at least one product get a tab. A selected category
+  // without one (e.g. restored from sessionStorage) falls back to «Wszystkie».
+  const tabs = useMemo(() => CATEGORIES.filter(cat => products.some(p => p.category === cat)), [products])
+  const activeFilter = selectedFilter && tabs.includes(selectedFilter) ? selectedFilter : null
 
   useEffect(() => {
     const savedScroll = sessionStorage.getItem('shop_scroll')
@@ -37,7 +42,7 @@ export default function ProductsSection({ products }: Props) {
     const savedCount  = sessionStorage.getItem('shop_count')
 
     if (savedScroll !== null) {
-      setActiveFilter((savedFilter as Category) || null)
+      setSelectedFilter((savedFilter as Category) || null)
       setVisibleCount(Number(savedCount) || PAGE_SIZE)
       sessionStorage.removeItem('shop_scroll')
       sessionStorage.removeItem('shop_filter')
@@ -60,7 +65,7 @@ export default function ProductsSection({ products }: Props) {
   const categoryPath = activeFilter ? categoryPagePath(activeFilter) : null
 
   function handleFilter(cat: Category | null) {
-    setActiveFilter(cat)
+    setSelectedFilter(cat)
     setVisibleCount(PAGE_SIZE)
   }
 
@@ -82,7 +87,7 @@ export default function ProductsSection({ products }: Props) {
             >
               Wszystkie
             </button>
-            {CATEGORIES.map(cat => (
+            {tabs.map(cat => (
               <button
                 key={cat}
                 className={`filter-btn${activeFilter === cat ? ' active' : ''}`}
