@@ -14,8 +14,8 @@ datasource db {
 }
 
 // category is a plain text column, not a DB enum/table — the app enforces
-// that it's one of the 9 fixed values (same as the current TS `Category` union):
-// Roczek | 18-tka | Dla niej | Dla niego | Dla dziecka | Dekoracje balonowe | Hello Baby | Małe Zestawy | Walentynki
+// that it's one of the 10 fixed values (same as the current TS `Category` union):
+// Roczek | 18-tka | Dla niej | Dla niego | Dla dziecka | Dekoracje balonowe | Hello Baby | Małe Zestawy | Walentynki | Święta i Sylwester
 model Product {
   // Existing ids came from data/products.ts and are kept as-is (URLs depend on
   // them); the sequence starts above them so admin-created products get new ids.

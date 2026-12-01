@@ -12,7 +12,8 @@ export type Category =
   | "Dekoracje balonowe"
   | "Hello Baby"
   | "Małe Zestawy"
-  | "Walentynki";
+  | "Walentynki"
+  | "Święta i Sylwester";
 
 export type ContentItem = {
   name: string;
@@ -41,6 +42,7 @@ export const CATEGORIES: Category[] = [
   "Hello Baby",
   "Małe Zestawy",
   "Walentynki",
+  "Święta i Sylwester",
 ];
 
 export const products: Product[] = [

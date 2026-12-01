@@ -17,6 +17,7 @@ const CATEGORY_META: Record<Category, { label: string; sub: string }> = {
   "Hello Baby": { label: "Hello Baby", sub: "Narodziny & baby shower" },
   "Małe Zestawy": { label: "Małe Zestawy", sub: "Szybki prezent" },
   Walentynki: { label: "Walentynki", sub: "Dla zakochanych" },
+  "Święta i Sylwester": { label: "Święta i Sylwester", sub: "Święta & Nowy Rok" },
 };
 
 type Props = { onFilter: (cat: Category | null) => void };

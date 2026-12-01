@@ -23,6 +23,7 @@ const PILL_CLASS: Record<Category, string> = {
   'Hello Baby':           'pill-hello-baby',
   'Małe Zestawy':         'pill-male-zestawy',
   'Walentynki':           'pill-walentynki',
+  'Święta i Sylwester':   'pill-swieta-i-sylwester',
 }
 
 // `sizes` for the card photo = the card's real width at each breakpoint of

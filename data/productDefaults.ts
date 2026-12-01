@@ -34,6 +34,7 @@ const DESCRIPTIONS: Record<Category, string> = {
   "Małe Zestawy":       "Mały zestaw, wielka radość. Zestaw balonów z helem jako prezent lub miły gest — gotowy na każdą okazję. Szczecin i okolice.",
   "Hello Baby":         "Przywitaj nowego członka rodziny wyjątkowo. Zestaw balonów z helem na narodziny dziecka — dostępny w wersji dla chłopca i dziewczynki. Dostawa pod wskazany adres w Szczecinie.",
   "Walentynki":         "Najpiękniejsze słowa czasem unoszą się w powietrzu. Zestaw balonów z helem na Walentynki — dla ukochanej osoby lub kogoś wyjątkowego. Szczecin i okolice.",
+  "Święta i Sylwester": "Najpiękniejsze chwile to te spędzone razem. Zestaw balonów z helem na Święta i Sylwestra — do domu lub jako prezent dla bliskich. Szczecin i okolice.",
   "Dekoracje balonowe": "Profesjonalne dekoracje balonowe w Szczecinie na każdą okazję — urodziny, wesele, chrzciny, event firmowy. Girlandy, łuki, ściany balonowe. Wycena indywidualna w ciągu 15 minut.",
 };
 
@@ -46,6 +47,7 @@ const INCLUDES: Record<Category, Record<ProductType, string[]>> = {
   "Małe Zestawy":       { bukiet: BUKIET_INCLUDES,    dekoracja: BUKIET_INCLUDES    },
   "Hello Baby":         { bukiet: BUKIET_INCLUDES,    dekoracja: DEKORACJA_INCLUDES },
   "Walentynki":         { bukiet: BUKIET_INCLUDES,    dekoracja: DEKORACJA_INCLUDES },
+  "Święta i Sylwester": { bukiet: BUKIET_INCLUDES,    dekoracja: DEKORACJA_INCLUDES },
   "Dekoracje balonowe": { bukiet: DEKORACJA_INCLUDES, dekoracja: DEKORACJA_INCLUDES },
 };
 
