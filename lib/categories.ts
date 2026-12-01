@@ -82,8 +82,8 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     category: 'Walentynki',
     title: 'Balony na Walentynki Szczecin — z dostawą | On.balon',
     description: 'Balony na Walentynki w Szczecinie: zestawy z helem dla ukochanej osoby. Dostawa pod drzwi, potwierdzenie zamówienia w 15 minut.',
-    h1: 'Balony na Walentynki — z dostawą w Szczecinie',
-    intro: 'Czasem trudno ubrać uczucia w słowa — zestaw balonów z helem trochę w tym pomoże. Dowieziemy go pod wskazany adres w Szczecinie, a zamówisz bez rejestracji.',
+    h1: 'Balony na Walentynki',
+    intro: '«Kocham Cię» można powiedzieć na wiele sposobów. Ten jeszcze długo unosi się pod sufitem. Zestawy balonów z helem na Walentynki — z dostawą po Szczecinie.',
   },
 ]
 
