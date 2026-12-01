@@ -57,8 +57,13 @@ function toProduct(row: {
 // revalidateTag in one request turned out to make Netlify's adapter drop the
 // revalidatePath signal (confirmed by diagnosis: worked locally, not on
 // Netlify), so revalidateProduct() now uses tags exclusively for both.
-export const getActiveProducts = cache(async (): Promise<ProductWithDetails[]> => {
-  const rows = await unstable_cache(
+//
+// Query and tag shared by the catalog and the sitemap. Next puts the callback's
+// minified code into the cache key, so each can keep its own entry; the tag
+// clears both. On a cache hit the rows come back from JSON, so their dates are
+// strings despite the Date type.
+function getActiveProductRows() {
+  return unstable_cache(
     async () =>
       prisma.product.findMany({
         where: { isActive: true },
@@ -72,6 +77,10 @@ export const getActiveProducts = cache(async (): Promise<ProductWithDetails[]> =
     ["products-list"],
     { tags: ["products-list"], revalidate: 3600 }
   )();
+}
+
+export const getActiveProducts = cache(async (): Promise<ProductWithDetails[]> => {
+  const rows = await getActiveProductRows();
   return rows.map(toProduct);
 });
 
@@ -134,11 +143,8 @@ export async function getActiveProductIds(): Promise<number[]> {
 
 // For app/sitemap.ts: id + real last-change time, in catalogue order.
 // ProductWithDetails has no updatedAt (it is passed to client components),
-// so this is a separate, plain query.
+// so this uses the same cached query directly instead of getActiveProducts.
 export async function getActiveProductSitemapEntries(): Promise<{ id: number; updatedAt: Date }[]> {
-  return prisma.product.findMany({
-    where: { isActive: true },
-    orderBy: { sortOrder: "asc" },
-    select: { id: true, updatedAt: true },
-  });
+  const rows = await getActiveProductRows();
+  return rows.map((row) => ({ id: row.id, updatedAt: new Date(row.updatedAt) }));
 }
