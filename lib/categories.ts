@@ -77,6 +77,14 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     h1: 'Małe zestawy balonów z helem — Szczecin',
     intro: 'Kilka balonów z helem na drobny prezent, przeprosiny albo niespodziankę bez okazji. Szybko, prosto i z dostawą pod drzwi w Szczecinie.',
   },
+  {
+    slug: 'balony-na-walentynki',
+    category: 'Walentynki',
+    title: 'Balony na Walentynki Szczecin — z dostawą | On.balon',
+    description: 'Balony na Walentynki w Szczecinie: zestawy z helem dla ukochanej osoby. Dostawa pod drzwi, potwierdzenie zamówienia w 15 minut.',
+    h1: 'Balony na Walentynki — z dostawą w Szczecinie',
+    intro: 'Czasem trudno ubrać uczucia w słowa — zestaw balonów z helem trochę w tym pomoże. Dowieziemy go pod wskazany adres w Szczecinie, a zamówisz bez rejestracji.',
+  },
 ]
 
 export function getCategoryPage(slug: string): CategoryPage | undefined {
