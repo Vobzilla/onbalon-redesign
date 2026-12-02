@@ -42,6 +42,7 @@ export default function Footer() {
             <li><a href="/dekoracje-balonowe">Dekoracje balonowe</a></li>
             <li><a href="/male-zestawy-balonow">Małe Zestawy</a></li>
             <li><a href="/balony-na-walentynki">Walentynki</a></li>
+            <li><a href="/balony-na-swieta-i-sylwestra">Święta i Sylwester</a></li>
           </ul>
         </div>
 
