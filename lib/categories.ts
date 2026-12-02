@@ -85,6 +85,14 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     h1: 'Balony na Walentynki',
     intro: '«Kocham Cię» można powiedzieć na wiele sposobów. Ten jeszcze długo unosi się pod sufitem. Zestawy balonów z helem na Walentynki — z dostawą po Szczecinie.',
   },
+  {
+    slug: 'balony-na-swieta-i-sylwestra',
+    category: 'Święta i Sylwester',
+    title: 'Balony na Święta i Sylwestra Szczecin — z dostawą | On.balon',
+    description: 'Balony z helem na Święta i Sylwestra w Szczecinie: zestawy do domu, na imprezę i w prezencie. Dostawa pod drzwi, zamówienie bez rejestracji.',
+    h1: 'Balony na Święta i Sylwestra',
+    intro: 'Trochę więcej blasku na Święta i Sylwestra. Zestawy balonów z helem do domu, na imprezę albo w prezencie — dowozimy po Szczecinie.',
+  },
 ]
 
 export function getCategoryPage(slug: string): CategoryPage | undefined {
