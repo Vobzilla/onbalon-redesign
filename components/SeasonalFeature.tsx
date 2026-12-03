@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { CSSProperties } from 'react'
 import type { FeatureAnimation } from '@/lib/seasonal'
 
 // The seasonal block in the right column of the home hero (desktop). Which
@@ -49,6 +50,88 @@ function srcSetFor(src: string, box: typeof DESKTOP): string {
   return box.widths.map((w) => `${photoUrl(src, w, box)} ${w}w`).join(', ')
 }
 
+// Snow over the whole card: one span per flake, so each falls with its own
+// speed, delay and drift (globals.css, .seasonal-flake). x — % of the card
+// width; the first 9 are spread evenly and are the ones left on ≤900px, the
+// last 5 fill the gaps on desktop. Fixed values: same markup on server and
+// client.
+const FLAKES: { x: number; s: number; o: number; d: number; delay: number; dx: number }[] = [
+  { x: 5, s: 5, o: 0.85, d: 10, delay: -1, dx: 18 },
+  { x: 16, s: 3, o: 0.75, d: 12, delay: -7, dx: -22 },
+  { x: 27, s: 6, o: 0.9, d: 9, delay: -4, dx: 20 },
+  { x: 38, s: 4, o: 0.7, d: 13, delay: -10, dx: -16 },
+  { x: 49, s: 7, o: 0.8, d: 11, delay: -2, dx: 24 },
+  { x: 60, s: 3, o: 0.9, d: 8, delay: -5, dx: -20 },
+  { x: 71, s: 5, o: 0.75, d: 12, delay: -9, dx: 16 },
+  { x: 82, s: 4, o: 0.85, d: 10, delay: -6, dx: -24 },
+  { x: 93, s: 6, o: 0.7, d: 9, delay: -3, dx: -18 },
+  { x: 10.5, s: 4, o: 0.8, d: 11, delay: -8, dx: 22 },
+  { x: 21.5, s: 5, o: 0.7, d: 13, delay: -12, dx: -18 },
+  { x: 43.5, s: 3, o: 0.85, d: 9, delay: -6.5, dx: 16 },
+  { x: 65.5, s: 6, o: 0.75, d: 10, delay: -0.5, dx: -22 },
+  { x: 87.5, s: 3, o: 0.9, d: 12, delay: -4.5, dx: 20 },
+]
+
+// Decoration only: hidden from screen readers, never takes clicks
+// (pointer-events: none), only transform is animated. CSS hides the deer on
+// ≤900px and both layers with prefers-reduced-motion.
+function SnowAndDeer() {
+  return (
+    <>
+      <div className="seasonal-snow" aria-hidden="true">
+        {FLAKES.map((f, i) => (
+          <span
+            key={i}
+            className="seasonal-flake"
+            style={
+              {
+                left: `${f.x}%`,
+                '--s': `${f.s}px`,
+                '--o': f.o,
+                '--dx': `${f.dx}px`,
+                animationDuration: `${f.d}s`,
+                animationDelay: `${f.delay}s`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+      <div className="seasonal-deer" aria-hidden="true">
+        <div className="seasonal-deer-run">
+          <div className="seasonal-deer-hop">
+            <svg
+              width="96"
+              height="64"
+              viewBox="0 0 120 80"
+              fill="#f0c878"
+              stroke="#f0c878"
+              strokeWidth="0"
+              focusable="false"
+            >
+              <ellipse cx="50" cy="42" rx="28" ry="13" />
+              <path d="M68 34 L80 17 L92 15 L99 21 L90 26 L80 40 Z" />
+              <path
+                d="M86 17 L82 4 M84 10 L77 7 M91 16 L95 3 M93 9 L99 6"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path
+                d="M68 50 L82 70 M63 52 L57 74 M34 50 L20 68 M40 52 L46 74"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <circle cx="22" cy="37" r="3.5" />
+              <circle cx="99" cy="21" r="2.6" fill="#e11d48" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+
 export default function SeasonalFeature({ feature }: { feature: HeroFeature }) {
   const { product } = feature
   // React 18 doesn't know the camelCase fetchPriority prop; lowercase passes
@@ -91,6 +174,7 @@ export default function SeasonalFeature({ feature }: { feature: HeroFeature }) {
           {feature.cta}
         </Link>
       </div>
+      {feature.animation === 'snow+deer' && <SnowAndDeer />}
     </article>
   )
 }

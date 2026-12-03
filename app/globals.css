@@ -597,6 +597,7 @@ a {
 }
 
 .seasonal-card {
+  position: relative;
   width: 100%;
   max-width: 440px;
   margin-left: auto;
@@ -722,6 +723,156 @@ a {
   outline-offset: 3px;
 }
 
+/* Animation 'snow+deer' (SnowAndDeer in SeasonalFeature.tsx). Decoration
+   layers on top of the card: no clicks, only transform animates, so the
+   browser moves ready layers on the compositor (no layout or paint per
+   frame). */
+.seasonal-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Each flake is a thin column 8px taller than the card at both ends with
+   the dot at its bottom. translateY(-100%) puts the dot just above the card,
+   translateY(0) just below, whatever the card height. Duration, delay and
+   drift come from inline styles. */
+.seasonal-flake {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: var(--s);
+  animation: seasonal-snow linear infinite;
+  will-change: transform;
+}
+
+.seasonal-flake::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--o);
+}
+
+@keyframes seasonal-snow {
+  from {
+    transform: translate3d(0, -100%, 0);
+  }
+  to {
+    transform: translate3d(var(--dx), 0, 0);
+  }
+}
+
+/* The deer runs along the bottom of the photo: same box as .seasonal-photo,
+   the 64px-high strip at its bottom edge (deer top ≈ 196px of 260). */
+.seasonal-deer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 440 / 260;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Full card width, so translateX(100%) = card width: from -110px (off the
+   left edge) to card width + 30px (off the right edge). */
+.seasonal-deer-run {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 64px;
+  animation: seasonal-deer-run 9s linear infinite;
+  will-change: transform;
+}
+
+/* 20 hops of 0.45s (up 0→-7px, down, ease-in-out each way) in one 9s
+   iteration, in step with the run. Chrome wakes the main thread at every
+   iteration end; a separate 0.45s animation did that ~2 times a second. */
+.seasonal-deer-hop {
+  width: 96px;
+  animation: seasonal-deer-hop 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.seasonal-deer-hop svg {
+  display: block;
+}
+
+@keyframes seasonal-deer-run {
+  from {
+    transform: translate3d(-110px, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(100% + 30px), 0, 0);
+  }
+}
+
+@keyframes seasonal-deer-hop {
+  0%,
+  5%,
+  10%,
+  15%,
+  20%,
+  25%,
+  30%,
+  35%,
+  40%,
+  45%,
+  50%,
+  55%,
+  60%,
+  65%,
+  70%,
+  75%,
+  80%,
+  85%,
+  90%,
+  95%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  2.5%,
+  7.5%,
+  12.5%,
+  17.5%,
+  22.5%,
+  27.5%,
+  32.5%,
+  37.5%,
+  42.5%,
+  47.5%,
+  52.5%,
+  57.5%,
+  62.5%,
+  67.5%,
+  72.5%,
+  77.5%,
+  82.5%,
+  87.5%,
+  92.5%,
+  97.5% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+/* Reduced motion: no snow and no deer at all (a frozen dot field over the
+   text reads as dust, a frozen deer as a glitch). */
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-snow,
+  .seasonal-deer {
+    display: none;
+  }
+}
+
 /* ≤900px: the block sits under the hero stats (single-column hero), full
    column width, 4:3 photo (the matching <source> in SeasonalFeature.tsx). */
 @media (max-width: 900px) {
@@ -740,6 +891,12 @@ a {
 
   .seasonal-title {
     font-size: 30px;
+  }
+
+  /* Phones and tablets: 9 flakes, no deer. */
+  .seasonal-flake:nth-child(n + 10),
+  .seasonal-deer {
+    display: none;
   }
 }
 
