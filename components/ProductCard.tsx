@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import type { Category } from '@/data/products'
+import { CATEGORY_PILL_CLASS } from '@/lib/categories'
 import type { ProductWithDetails } from '@/lib/products'
 import { useCart } from '@/context/CartContext'
 import { track, gaItems, trackMeta, metaContents } from '@/lib/track'
@@ -12,19 +12,6 @@ import { showAddedToCart } from '@/components/AddedToCartSheet'
 // One catalog card with its «Dodaj do koszyka» button — shared by the home
 // page catalog (ProductsSection) and the category pages, so both look and
 // track the same way.
-
-const PILL_CLASS: Record<Category, string> = {
-  'Roczek':               'pill-roczek',
-  '18-tka':               'pill-18-ka',
-  'Dla niej':             'pill-dla-niej',
-  'Dla niego':            'pill-dla-niego',
-  'Dla dziecka':          'pill-dziecka',
-  'Dekoracje balonowe':   'pill-dekoracje',
-  'Hello Baby':           'pill-hello-baby',
-  'Małe Zestawy':         'pill-male-zestawy',
-  'Walentynki':           'pill-walentynki',
-  'Święta i Sylwester':   'pill-swieta-i-sylwester',
-}
 
 // `sizes` for the card photo = the card's real width at each breakpoint of
 // .prod-grid (1 column up to 580px, 2 up to 1100px, 3 above; the container
@@ -83,7 +70,7 @@ export default function ProductCard({ product, added, onAdd, onOpen, priority = 
             className="prod-img"
             priority={priority}
           />
-          <span className={`prod-category-pill ${PILL_CLASS[product.category]}`}>
+          <span className={`prod-category-pill ${CATEGORY_PILL_CLASS[product.category]}`}>
             {product.category}
           </span>
         </div>

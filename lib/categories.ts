@@ -95,6 +95,21 @@ export const CATEGORY_PAGES: CategoryPage[] = [
   },
 ]
 
+// Category badge on product cards (and the seasonal hero block): category →
+// CSS class; the colours themselves are the .pill-* rules in app/globals.css.
+export const CATEGORY_PILL_CLASS: Record<Category, string> = {
+  'Roczek':               'pill-roczek',
+  '18-tka':               'pill-18-ka',
+  'Dla niej':             'pill-dla-niej',
+  'Dla niego':            'pill-dla-niego',
+  'Dla dziecka':          'pill-dziecka',
+  'Dekoracje balonowe':   'pill-dekoracje',
+  'Hello Baby':           'pill-hello-baby',
+  'Małe Zestawy':         'pill-male-zestawy',
+  'Walentynki':           'pill-walentynki',
+  'Święta i Sylwester':   'pill-swieta-i-sylwester',
+}
+
 export function getCategoryPage(slug: string): CategoryPage | undefined {
   return CATEGORY_PAGES.find(c => c.slug === slug)
 }
