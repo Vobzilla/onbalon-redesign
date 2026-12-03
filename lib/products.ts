@@ -84,6 +84,31 @@ export const getActiveProducts = cache(async (): Promise<ProductWithDetails[]> =
   return rows.map(toProduct);
 });
 
+// Categories with at least one active product, for the category switcher
+// (and later the footer and sitemap). Same tag as the catalog, so saving a
+// product in the admin updates it too. Its own small cache entry (DISTINCT,
+// a few strings) rather than the full catalog, for pages that don't load the
+// products anyway. null when neither the cache nor the database answers: the
+// caller then shows every category, as before.
+export const getActiveCategories = cache(async (): Promise<Category[] | null> => {
+  try {
+    const rows = await unstable_cache(
+      async () =>
+        prisma.product.findMany({
+          where: { isActive: true },
+          distinct: ["category"],
+          select: { category: true },
+        }),
+      ["active-categories"],
+      { tags: ["products-list"], revalidate: 3600 }
+    )();
+    return rows.map((r) => r.category as Category);
+  } catch (err) {
+    console.error("getActiveCategories: unavailable, showing all categories", err);
+    return null;
+  }
+});
+
 // Route param -> product id, or null when it isn't a positive integer that
 // fits Postgres' 32-bit Int (e.g. "abc", "0", "-1", "99999999999"). Without
 // this, such values reached Prisma and the render threw.

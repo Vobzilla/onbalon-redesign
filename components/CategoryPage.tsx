@@ -8,7 +8,7 @@ import CheckoutFlow from '@/components/CheckoutFlow'
 import CategoryProducts from '@/components/CategoryProducts'
 import ContactButton from '@/components/ContactButton'
 import { CATEGORY_PAGES, EMPTY_CATEGORY_TEXT, getCategoryPage, type CategoryPage as CategoryPageData } from '@/lib/categories'
-import { getActiveProducts } from '@/lib/products'
+import { getActiveCategories, getActiveProducts } from '@/lib/products'
 import { listCartAddons } from '@/lib/addons'
 
 // Shared by the 8 category routes (app/(site)/balony-na-roczek/page.tsx …).
@@ -55,8 +55,17 @@ export function categoryMetadata(slug: string): Metadata {
 export default async function CategoryPage({ slug }: { slug: string }) {
   const page = pageFor(slug)
   // Same order as the home catalog (sortOrder), filtered to this category.
-  const [allProducts, addons] = await Promise.all([getActiveProducts(), listCartAddons()])
+  const [allProducts, addons, activeCategories] = await Promise.all([
+    getActiveProducts(),
+    listCartAddons(),
+    getActiveCategories(),
+  ])
   const products = allProducts.filter(p => p.category === page.category)
+  // Switcher: categories with active products plus the current one (active
+  // even when empty); every category if that list is unavailable.
+  const switchPages = activeCategories
+    ? CATEGORY_PAGES.filter(c => c.slug === page.slug || activeCategories.includes(c.category))
+    : CATEGORY_PAGES
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
@@ -88,7 +97,7 @@ export default async function CategoryPage({ slug }: { slug: string }) {
           <p className="cat-intro">{page.intro}</p>
 
           <nav className="filters cat-switch" aria-label="Kategorie">
-            {CATEGORY_PAGES.map(c => (
+            {switchPages.map(c => (
               <Link
                 key={c.slug}
                 href={`/${c.slug}`}
@@ -101,27 +110,31 @@ export default async function CategoryPage({ slug }: { slug: string }) {
           </nav>
 
           {products.length > 0 ? (
-            <CategoryProducts products={products} />
+            <>
+              <CategoryProducts products={products} />
+
+              <section className="about-cta-box cat-cta">
+                <h2 className="about-cta-title">Nie znalazłeś idealnego zestawu?</h2>
+                <div className="about-cta-btns">
+                  <ContactButton className="btn-secondary" />
+                </div>
+              </section>
+            </>
           ) : (
             // No active products (e.g. a seasonal category off season): the
-            // page stays up and indexed, with a way back to the catalog
-            // instead of an empty grid.
+            // page stays up and indexed, with one block instead of an empty
+            // grid — back to the catalog, or the same contact button as the
+            // «Nie znalazłeś» block (opens the header's contact menu).
             <section className="about-cta-box cat-cta">
               <p className="about-cta-title">{page.emptyText ?? EMPTY_CATEGORY_TEXT}</p>
               <div className="about-cta-btns">
                 <Link href="/#products" className="btn-secondary">
                   Zobacz wszystkie zestawy
                 </Link>
+                <ContactButton className="btn-secondary" />
               </div>
             </section>
           )}
-
-          <section className="about-cta-box cat-cta">
-            <h2 className="about-cta-title">Nie znalazłeś idealnego zestawu?</h2>
-            <div className="about-cta-btns">
-              <ContactButton className="btn-secondary" />
-            </div>
-          </section>
         </div>
       </main>
 
