@@ -1,36 +1,13 @@
 /** @format */
 'use client'
 
-import Image, { unstable_getImgProps as getImgProps } from "next/image";
-import Link from "next/link";
-import type { ProductWithDetails } from "@/lib/products";
+import SeasonalFeature, { type HeroFeature } from "@/components/SeasonalFeature";
 
-// Featured products shown in the hero card
-const FEATURED_ID = 26;
-const MINI_IDS = [30, 82];
+// Right column: the seasonal block, resolved on the server (page.tsx). null →
+// no right column at all; the left column works on its own.
+type Props = { feature: HeroFeature | null };
 
-// 1×1 transparent GIF: what <picture> shows on screens where the card is hidden.
-const BLANK_PIXEL =
-  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-
-type Props = { products: ProductWithDetails[] };
-
-export default function Hero({ products }: Props) {
-  const featured = products.find((p) => p.id === FEATURED_ID)!;
-  const minis = MINI_IDS.map((id) => products.find((p) => p.id === id)!);
-
-  // Same <img> attributes next/image generated before (Cloudinary loader
-  // srcset, fill styles, fetchpriority=high, eager) — minus the preload link,
-  // which can't be limited to wide screens.
-  const { props: heroImg } = getImgProps({
-    src: featured.image,
-    alt: featured.name,
-    fill: true,
-    priority: true,
-    sizes: "600px",
-    style: { objectFit: "cover", objectPosition: "center top" },
-  });
-
+export default function Hero({ feature }: Props) {
   return (
     <section className="hero">
       <div className="hero-inner">
@@ -107,66 +84,11 @@ export default function Hero({ products }: Props) {
         </div>
 
         {/* ── Right ── */}
-        <div className="hero-right">
-          {/* Main card */}
-          <Link href={`/product/${featured.id}`} className="hero-main-card">
-            <div className="hero-card-img">
-              {/* The whole card is display:none up to 900px (globals.css), but
-                  next/image `priority` still preloaded 148 KB there. <picture>
-                  lets the browser skip it by media query: on narrow screens it
-                  picks the inline 1×1 source (no request); wider screens get
-                  the same srcset as before with high priority. Plain markup,
-                  same on server and client — no hydration mismatch. */}
-              <picture>
-                <source media="(max-width: 900px)" srcSet={BLANK_PIXEL} />
-                {/* eslint-disable-next-line jsx-a11y/alt-text */}
-                <img {...heroImg} />
-              </picture>
-              <div className="hero-bestseller">⭐ Bestseller sezonu</div>
-            </div>
-            <div className="hero-card-body">
-              <div>
-                <div className="hero-card-name">{featured.name}</div>
-                <div className="hero-card-sub">
-                  na {featured.category} &amp; wyjątkowe okazje
-                </div>
-              </div>
-              <div className="hero-card-price">
-                {featured.category === "Dekoracje balonowe" && "od "}
-                {featured.price} zł
-              </div>
-            </div>
-          </Link>
-
-          {/* Mini cards */}
-          <div className="hero-mini-row">
-            {minis.map((p) => (
-              <Link
-                key={p.id}
-                href={`/product/${p.id}`}
-                className="hero-mini-card">
-                <div className="hero-mini-thumb">
-                  <Image
-                    src={p.image}
-                    alt={p.name}
-                    fill
-                    sizes="52px"
-                    style={{ objectFit: "cover" }}
-                  />
-                </div>
-                <div>
-                  <div className="hero-mini-name">
-                    {p.name.replace(/^(Balony|Dekoracja)\s/, "")}
-                  </div>
-                  <div className="hero-mini-price">
-                    {p.category === "Dekoracje balonowe" && "od "}
-                    {p.price} zł
-                  </div>
-                </div>
-              </Link>
-            ))}
+        {feature && (
+          <div className="hero-right">
+            <SeasonalFeature feature={feature} />
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

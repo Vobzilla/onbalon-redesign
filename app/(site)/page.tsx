@@ -14,6 +14,8 @@ import Footer from "@/components/Footer";
 import Reviews from "@/components/Reviews";
 import HowItWorks from "@/components/HowItWorks";
 import { getActiveProducts } from "@/lib/products";
+import { getCurrentFeature, resolveFeature } from "@/lib/seasonal";
+import type { HeroFeature } from "@/components/SeasonalFeature";
 
 const TITLE = "Balony z helem Szczecin — dostawa i dekoracje | On.balon";
 const DESCRIPTION =
@@ -53,13 +55,36 @@ export const dynamic = 'force-dynamic';
 export default async function Home() {
   const [products, addons] = await Promise.all([getActiveProducts(), listCartAddons()]);
 
+  // Seasonal hero block: the date is taken here, per request, on the server
+  // (Warsaw clock inside getCurrentFeature) — not in the cached product query
+  // and not in the client — so the block switches at midnight in Poland.
+  // Only the fields the block draws go to the client component.
+  const resolved = resolveFeature(getCurrentFeature(new Date()), products);
+  const feature: HeroFeature | null = resolved && {
+    id: resolved.feature.id,
+    eyebrow: resolved.feature.eyebrow,
+    title: resolved.feature.title,
+    text: resolved.feature.text,
+    cta: resolved.feature.cta,
+    bg: resolved.feature.bg,
+    animation: resolved.feature.animation,
+    href: resolved.href,
+    product: {
+      id: resolved.product.id,
+      name: resolved.product.name,
+      category: resolved.product.category,
+      price: resolved.product.price,
+      image: resolved.product.image,
+    },
+  };
+
   return (
     <>
       <AnnounceBanner />
       <Header />
 
       <main style={{ position: "relative", zIndex: 1 }}>
-        <Hero products={products} />
+        <Hero feature={feature} />
         <ProductsSection products={products} />
         <HowItWorks />
         <Reviews />
