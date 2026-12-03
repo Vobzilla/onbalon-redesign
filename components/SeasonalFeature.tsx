@@ -20,7 +20,7 @@ export type HeroFeature = {
 
 // Desktop (>900px): the photo box is 440×300 at full size (smaller on
 // narrower screens, same ratio); 1× and 2×. Phones and tablets (≤900px, the
-// block sits under the hero stats, full column width): square, 1×–3×.
+// block sits under the hero stats, full column width): square, up to 828px.
 // Cloudinary crops to exactly that ratio (c_fill, g_auto picks the subject).
 const DESKTOP = {
   w: 440,
@@ -33,7 +33,7 @@ const DESKTOP = {
 const MOBILE = {
   w: 1,
   h: 1,
-  widths: [360, 480, 640, 828, 1080],
+  widths: [360, 480, 640, 828],
   // Hero side padding is 24px each side at every width ≤900px (the ≤900px
   // rule in globals.css overrides the 20px of the ≤860px one); from 601px
   // the card is capped at 460px.
@@ -98,34 +98,38 @@ function SnowAndDeer() {
         ))}
       </div>
       <div className="seasonal-deer" aria-hidden="true">
-        <div className="seasonal-deer-run">
-          <div className="seasonal-deer-hop">
-            <svg
-              width="72"
-              height="48"
-              viewBox="0 0 120 80"
-              fill="#f0c878"
-              stroke="#f0c878"
-              strokeWidth="0"
-              focusable="false"
-            >
-              <ellipse cx="50" cy="42" rx="28" ry="13" />
-              <path d="M68 34 L80 17 L92 15 L99 21 L90 26 L80 40 Z" />
-              <path
-                d="M86 17 L82 4 M84 10 L77 7 M91 16 L95 3 M93 9 L99 6"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                fill="none"
-              />
-              <path
-                d="M68 50 L82 70 M63 52 L57 74 M34 50 L20 68 M40 52 L46 74"
-                strokeWidth="4.5"
-                strokeLinecap="round"
-                fill="none"
-              />
-              <circle cx="22" cy="37" r="3.5" />
-              <circle cx="99" cy="21" r="2.6" fill="#e11d48" />
-            </svg>
+        <div className="seasonal-deer-x">
+          <div className="seasonal-deer-y">
+            <div className="seasonal-deer-tilt">
+              <div className="seasonal-deer-hop">
+                <svg
+                  width="72"
+                  height="48"
+                  viewBox="0 0 120 80"
+                  fill="#f0c878"
+                  stroke="#f0c878"
+                  strokeWidth="0"
+                  focusable="false"
+                >
+                  <ellipse cx="50" cy="42" rx="28" ry="13" />
+                  <path d="M68 34 L80 17 L92 15 L99 21 L90 26 L80 40 Z" />
+                  <path
+                    d="M86 17 L82 4 M84 10 L77 7 M91 16 L95 3 M93 9 L99 6"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                  <path
+                    d="M68 50 L82 70 M63 52 L57 74 M34 50 L20 68 M40 52 L46 74"
+                    strokeWidth="4.5"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                  <circle cx="22" cy="37" r="3.5" />
+                  <circle cx="99" cy="21" r="2.6" fill="#e11d48" />
+                </svg>
+              </div>
+            </div>
           </div>
         </div>
       </div>

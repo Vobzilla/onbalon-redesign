@@ -643,7 +643,7 @@ a {
   border-radius: 12px;
 }
 
-/* z-index 2: above the running deer (1), under the snow (3). */
+/* z-index 2: under the snow and the flying deer (3). */
 .seasonal-product {
   position: absolute;
   z-index: 2;
@@ -775,38 +775,68 @@ a {
   }
 }
 
-/* The deer runs along the bottom of the photo: same box as .seasonal-photo,
-   a 48px strip whose bottom is 8px above the photo's bottom edge. z-index 1:
-   over the photo, under the name plaque (2). */
+/* The deer flies over the photo: two flights in one 18s cycle, so the main
+   thread is woken once per cycle (iteration end), not every hop.
+     0–5s    flight 1: in on the left at ~75% of the photo height, rises in
+             2.5 waves, out on the right at ~17%;
+     5–9s    pause (off the card);
+     9–14s   flight 2: in at ~35%, dips and climbs, out at ~55%;
+     14–18s  pause.
+   The layer is the photo box with overflow: hidden, so the deer never shows
+   on the text part. Width-independent without container queries: the x and
+   y wrappers are as big as the photo box, so their translate percentages are
+   fractions of the card width (x) and of the photo height (y). Every layer
+   animates transform only. z-index 3: over the name plaque (2), together with
+   the snow (later in the DOM, so drawn above it). */
 .seasonal-deer {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   aspect-ratio: 440 / 300;
-  z-index: 1;
+  z-index: 3;
   overflow: hidden;
   pointer-events: none;
 }
 
-/* Full card width, so translateX(100%) = card width: from -82px (off the
-   left edge) to card width + 10px (off the right edge). */
-.seasonal-deer-run {
+.seasonal-deer-x,
+.seasonal-deer-y {
   position: absolute;
-  left: 0;
-  bottom: 8px;
-  width: 100%;
-  height: 48px;
-  animation: seasonal-deer-run 9s linear infinite;
+  inset: 0;
   will-change: transform;
 }
 
-/* 20 hops of 0.45s (up 0→-7px, down, ease-in-out each way) in one 9s
-   iteration, in step with the run. Chrome wakes the main thread at every
-   iteration end; a separate 0.45s animation did that ~2 times a second. */
+/* Left to right, linear: from -82px (off the left edge) to card width +
+   10px (off the right edge); steps(1) jumps back during the pauses. */
+.seasonal-deer-x {
+  animation: seasonal-deer-x 18s linear infinite;
+}
+
+/* Height on the photo: smooth waves between the points (ease-in-out per
+   segment), the deer's centre at the given % of the photo height. Its
+   centre crosses the photo's left edge at ~10% of a flight and the right
+   edge at ~90%, so the waves sit in between and the ends hold the entry and
+   exit heights. */
+.seasonal-deer-y {
+  animation: seasonal-deer-y 18s ease-in-out infinite;
+}
+
+/* Nose up while climbing (to -12deg), down while descending (to +8deg),
+   level at the crests: in step with the y points. */
+.seasonal-deer-tilt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 72px;
+  height: 48px;
+  animation: seasonal-deer-tilt 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* 40 hops of 0.45s (0→-7px, ease-in-out each way) in the same 18s cycle. */
 .seasonal-deer-hop {
   width: 72px;
-  animation: seasonal-deer-hop 9s ease-in-out infinite;
+  animation: seasonal-deer-hop 18s ease-in-out infinite;
   will-change: transform;
 }
 
@@ -814,59 +844,231 @@ a {
   display: block;
 }
 
-@keyframes seasonal-deer-run {
-  from {
+@keyframes seasonal-deer-x {
+  0% {
     transform: translate3d(-82px, 0, 0);
   }
-  to {
+  27.778% {
     transform: translate3d(calc(100% + 10px), 0, 0);
+    animation-timing-function: steps(1, end);
+  }
+  50% {
+    transform: translate3d(-82px, 0, 0);
+    animation-timing-function: linear;
+  }
+  77.778% {
+    transform: translate3d(calc(100% + 10px), 0, 0);
+    animation-timing-function: steps(1, end);
+  }
+  100% {
+    transform: translate3d(-82px, 0, 0);
+  }
+}
+
+@keyframes seasonal-deer-y {
+  0% {
+    transform: translate3d(0, calc(75% - 24px), 0);
+  }
+  2.778% {
+    transform: translate3d(0, calc(75% - 24px), 0);
+  }
+  7.222% {
+    transform: translate3d(0, calc(58% - 24px), 0);
+  }
+  11.667% {
+    transform: translate3d(0, calc(66% - 24px), 0);
+  }
+  16.111% {
+    transform: translate3d(0, calc(40% - 24px), 0);
+  }
+  20.556% {
+    transform: translate3d(0, calc(48% - 24px), 0);
+  }
+  25% {
+    transform: translate3d(0, calc(17% - 24px), 0);
+  }
+  27.778% {
+    transform: translate3d(0, calc(17% - 24px), 0);
+  }
+  50% {
+    transform: translate3d(0, calc(35% - 24px), 0);
+  }
+  52.778% {
+    transform: translate3d(0, calc(35% - 24px), 0);
+  }
+  60.278% {
+    transform: translate3d(0, calc(62% - 24px), 0);
+  }
+  67.5% {
+    transform: translate3d(0, calc(40% - 24px), 0);
+  }
+  75% {
+    transform: translate3d(0, calc(55% - 24px), 0);
+  }
+  77.778% {
+    transform: translate3d(0, calc(55% - 24px), 0);
+  }
+  100% {
+    transform: translate3d(0, calc(75% - 24px), 0);
+  }
+}
+
+@keyframes seasonal-deer-tilt {
+  0% {
+    transform: rotate(0deg);
+  }
+  2.778% {
+    transform: rotate(0deg);
+  }
+  5% {
+    transform: rotate(-12deg);
+  }
+  7.222% {
+    transform: rotate(0deg);
+  }
+  9.444% {
+    transform: rotate(8deg);
+  }
+  11.667% {
+    transform: rotate(0deg);
+  }
+  13.889% {
+    transform: rotate(-12deg);
+  }
+  16.111% {
+    transform: rotate(0deg);
+  }
+  18.333% {
+    transform: rotate(8deg);
+  }
+  20.556% {
+    transform: rotate(0deg);
+  }
+  22.778% {
+    transform: rotate(-12deg);
+  }
+  25% {
+    transform: rotate(0deg);
+  }
+  27.778% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+  52.778% {
+    transform: rotate(0deg);
+  }
+  56.528% {
+    transform: rotate(8deg);
+  }
+  60.278% {
+    transform: rotate(0deg);
+  }
+  63.889% {
+    transform: rotate(-12deg);
+  }
+  67.5% {
+    transform: rotate(0deg);
+  }
+  71.25% {
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(0deg);
+  }
+  77.778% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(0deg);
   }
 }
 
 @keyframes seasonal-deer-hop {
   0%,
+  2.5%,
   5%,
+  7.5%,
   10%,
+  12.5%,
   15%,
+  17.5%,
   20%,
+  22.5%,
   25%,
+  27.5%,
   30%,
+  32.5%,
   35%,
+  37.5%,
   40%,
+  42.5%,
   45%,
+  47.5%,
   50%,
+  52.5%,
   55%,
+  57.5%,
   60%,
+  62.5%,
   65%,
+  67.5%,
   70%,
+  72.5%,
   75%,
+  77.5%,
   80%,
+  82.5%,
   85%,
+  87.5%,
   90%,
+  92.5%,
   95%,
+  97.5%,
   100% {
     transform: translate3d(0, 0, 0);
   }
-  2.5%,
-  7.5%,
-  12.5%,
-  17.5%,
-  22.5%,
-  27.5%,
-  32.5%,
-  37.5%,
-  42.5%,
-  47.5%,
-  52.5%,
-  57.5%,
-  62.5%,
-  67.5%,
-  72.5%,
-  77.5%,
-  82.5%,
-  87.5%,
-  92.5%,
-  97.5% {
+  1.25%,
+  3.75%,
+  6.25%,
+  8.75%,
+  11.25%,
+  13.75%,
+  16.25%,
+  18.75%,
+  21.25%,
+  23.75%,
+  26.25%,
+  28.75%,
+  31.25%,
+  33.75%,
+  36.25%,
+  38.75%,
+  41.25%,
+  43.75%,
+  46.25%,
+  48.75%,
+  51.25%,
+  53.75%,
+  56.25%,
+  58.75%,
+  61.25%,
+  63.75%,
+  66.25%,
+  68.75%,
+  71.25%,
+  73.75%,
+  76.25%,
+  78.75%,
+  81.25%,
+  83.75%,
+  86.25%,
+  88.75%,
+  91.25%,
+  93.75%,
+  96.25%,
+  98.75% {
     transform: translate3d(0, -7px, 0);
   }
 }
