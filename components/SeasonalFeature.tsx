@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import type { FeatureAnimation } from '@/lib/seasonal'
+import type { FeatureAnimation, ImageGravity } from '@/lib/seasonal'
 
 // The seasonal block in the right column of the home hero (desktop). Which
 // record and product it shows is decided on the server in app/(site)/page.tsx
@@ -14,6 +14,7 @@ export type HeroFeature = {
   cta: string
   bg: string
   animation: FeatureAnimation
+  imageGravity?: ImageGravity
   href: string
   product: { id: number; name: string; category: string; price: number; image: string }
 }
@@ -41,14 +42,15 @@ const MOBILE = {
 }
 const MOBILE_MEDIA = '(max-width: 900px)'
 
-function photoUrl(src: string, width: number, ratio: { w: number; h: number }): string {
+// gravity: which part of the photo the crop keeps (see ImageGravity).
+function photoUrl(src: string, width: number, ratio: { w: number; h: number }, gravity: ImageGravity = 'auto'): string {
   if (!src.includes('res.cloudinary.com') || !src.includes('/upload/')) return src
   const height = Math.round((width * ratio.h) / ratio.w)
-  return src.replace('/upload/', `/upload/f_webp,q_auto:good,c_fill,g_auto,w_${width},h_${height}/`)
+  return src.replace('/upload/', `/upload/f_webp,q_auto:good,c_fill,g_${gravity},w_${width},h_${height}/`)
 }
 
-function srcSetFor(src: string, box: typeof DESKTOP): string {
-  return box.widths.map((w) => `${photoUrl(src, w, box)} ${w}w`).join(', ')
+function srcSetFor(src: string, box: typeof DESKTOP, gravity?: ImageGravity): string {
+  return box.widths.map((w) => `${photoUrl(src, w, box, gravity)} ${w}w`).join(', ')
 }
 
 // Snow over the whole card: one span per flake, so each falls with its own
@@ -199,8 +201,8 @@ export default function SeasonalFeature({ feature }: { feature: HeroFeature }) {
           <source media={MOBILE_MEDIA} srcSet={srcSetFor(product.image, MOBILE)} sizes={MOBILE.sizes} />
           <img
             className="seasonal-img"
-            src={photoUrl(product.image, DESKTOP.w, DESKTOP)}
-            srcSet={srcSetFor(product.image, DESKTOP)}
+            src={photoUrl(product.image, DESKTOP.w, DESKTOP, feature.imageGravity)}
+            srcSet={srcSetFor(product.image, DESKTOP, feature.imageGravity)}
             sizes={DESKTOP.sizes}
             width={DESKTOP.w}
             height={DESKTOP.h}

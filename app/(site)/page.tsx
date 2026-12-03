@@ -72,6 +72,7 @@ export default async function Home() {
     cta: resolved.feature.cta,
     bg: resolved.feature.bg,
     animation: resolved.feature.animation,
+    imageGravity: resolved.feature.imageGravity,
     href: resolved.href,
     product: {
       id: resolved.product.id,

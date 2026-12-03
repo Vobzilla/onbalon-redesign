@@ -14,6 +14,11 @@ import { ORDER_TIME_ZONE } from './orderTime'
 
 export type FeatureAnimation = 'snow+deer' | 'hearts' | 'none'
 
+// Which part of the photo the desktop crop (440×300, wider than most product
+// photos) keeps: Cloudinary gravity. 'auto' (g_auto, the subject) when not set.
+// The phone square keeps g_auto.
+export type ImageGravity = 'auto' | 'north' | 'center' | 'south'
+
 export type SeasonalFeature = {
   id: string
   // null only for the default record, which isn't tied to a category.
@@ -31,6 +36,7 @@ export type SeasonalFeature = {
   bg: string
   animation: FeatureAnimation
   productId: number
+  imageGravity?: ImageGravity
 }
 
 export const SEASONS: SeasonalFeature[] = [
@@ -79,7 +85,9 @@ export const DEFAULT_FEATURE: SeasonalFeature = {
   cta: 'Zobacz zestaw →',
   bg: '#430550',
   animation: 'none',
-  productId: 26,
+  productId: 46,
+  // A tall photo: g_auto kept the middle and cut the top of the «30».
+  imageGravity: 'north',
 }
 
 const warsawMonthDayFormat = new Intl.DateTimeFormat('en-US', {
