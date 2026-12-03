@@ -13,7 +13,7 @@ import FAQ from "@/components/FAQ";
 import Footer from "@/components/Footer";
 import Reviews from "@/components/Reviews";
 import HowItWorks from "@/components/HowItWorks";
-import { getActiveProducts } from "@/lib/products";
+import { getActiveCategories, getActiveProducts } from "@/lib/products";
 import { getCurrentFeature, resolveFeature } from "@/lib/seasonal";
 import type { HeroFeature } from "@/components/SeasonalFeature";
 
@@ -53,7 +53,11 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [products, addons] = await Promise.all([getActiveProducts(), listCartAddons()]);
+  const [products, addons, activeCategories] = await Promise.all([
+    getActiveProducts(),
+    listCartAddons(),
+    getActiveCategories(),
+  ]);
 
   // Seasonal hero block: the date is taken here, per request, on the server
   // (Warsaw clock inside getCurrentFeature) — not in the cached product query
@@ -91,7 +95,7 @@ export default async function Home() {
         <FAQ />
       </main>
 
-      <Footer />
+      <Footer categories={activeCategories} />
       <CheckoutFlow addons={addons} />
       <ScrollToTop />
     </>

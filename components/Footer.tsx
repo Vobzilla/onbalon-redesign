@@ -1,8 +1,28 @@
 import Image from 'next/image'
 // Same file as the header logo (see Header.tsx).
 import logo from '@/assets/logo.webp'
+import type { Category } from '@/data/products'
 
-export default function Footer() {
+// «Okazje» column: footer label and page of each category, in footer order.
+const OCCASIONS: { category: Category; label: string; href: string }[] = [
+  { category: 'Roczek', label: 'Roczek', href: '/balony-na-roczek' },
+  { category: '18-tka', label: '18-tka', href: '/balony-na-18' },
+  { category: 'Dla dziecka', label: 'Urodziny', href: '/balony-dla-dziecka' },
+  { category: 'Dla niej', label: 'Dla niej', href: '/balony-dla-niej' },
+  { category: 'Dla niego', label: 'Dla niego', href: '/balony-dla-niego' },
+  { category: 'Hello Baby', label: 'Hello Baby', href: '/balony-na-powitanie-dziecka' },
+  { category: 'Dekoracje balonowe', label: 'Dekoracje balonowe', href: '/dekoracje-balonowe' },
+  { category: 'Małe Zestawy', label: 'Małe Zestawy', href: '/male-zestawy-balonow' },
+  { category: 'Walentynki', label: 'Walentynki', href: '/balony-na-walentynki' },
+  { category: 'Święta i Sylwester', label: 'Święta i Sylwester', href: '/balony-na-swieta-i-sylwestra' },
+]
+
+// categories: those with active products (getActiveCategories()), passed by
+// the home, category and product pages. Without it (static pages, error and
+// 404 pages, or when the list is unavailable) every category is listed.
+export default function Footer({ categories }: { categories?: Category[] | null }) {
+  const occasions = categories ? OCCASIONS.filter(o => categories.includes(o.category)) : OCCASIONS
+
   return (
     <footer className="footer" id="contact">
       <div className="footer-inner">
@@ -33,16 +53,9 @@ export default function Footer() {
         <div className="footer-col">
           <p className="footer-col-title">Okazje</p>
           <ul>
-            <li><a href="/balony-na-roczek">Roczek</a></li>
-            <li><a href="/balony-na-18">18-tka</a></li>
-            <li><a href="/balony-dla-dziecka">Urodziny</a></li>
-            <li><a href="/balony-dla-niej">Dla niej</a></li>
-            <li><a href="/balony-dla-niego">Dla niego</a></li>
-            <li><a href="/balony-na-powitanie-dziecka">Hello Baby</a></li>
-            <li><a href="/dekoracje-balonowe">Dekoracje balonowe</a></li>
-            <li><a href="/male-zestawy-balonow">Małe Zestawy</a></li>
-            <li><a href="/balony-na-walentynki">Walentynki</a></li>
-            <li><a href="/balony-na-swieta-i-sylwestra">Święta i Sylwester</a></li>
+            {occasions.map(o => (
+              <li key={o.href}><a href={o.href}>{o.label}</a></li>
+            ))}
           </ul>
         </div>
 

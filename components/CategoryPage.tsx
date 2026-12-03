@@ -138,7 +138,7 @@ export default async function CategoryPage({ slug }: { slug: string }) {
         </div>
       </main>
 
-      <Footer />
+      <Footer categories={activeCategories} />
       <CheckoutFlow addons={addons} />
       <ScrollToTop />
     </>

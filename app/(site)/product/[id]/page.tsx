@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getActiveProductById, parseProductId } from '@/lib/products'
+import { getActiveCategories, getActiveProductById, parseProductId } from '@/lib/products'
 import { listActiveAddons } from '@/lib/addons'
 import ProductPageClient from '@/components/ProductPageClient'
 
@@ -15,9 +15,10 @@ export default async function ProductPage({ params }: { params: { id: string } }
   const id = parseProductId(params.id)
   if (id === null) notFound()
 
-  const [product, addons] = await Promise.all([
+  const [product, addons, activeCategories] = await Promise.all([
     getActiveProductById(id),
     listActiveAddons(),
+    getActiveCategories(),
   ])
 
   if (!product) {
@@ -33,5 +34,5 @@ export default async function ProductPage({ params }: { params: { id: string } }
     )
   }
 
-  return <ProductPageClient product={product} addons={addons} />
+  return <ProductPageClient product={product} addons={addons} activeCategories={activeCategories} />
 }

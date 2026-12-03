@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { useCart } from '@/context/CartContext'
 import type { ProductPageData } from '@/lib/products'
 import type { Addon } from '@/lib/addons'
+import type { Category } from '@/data/products'
 import Header from '@/components/Header'
 import AnnounceBanner from '@/components/AnnounceBanner'
 import ScrollToTop from '@/components/ScrollToTop'
@@ -18,9 +19,10 @@ import AddedToCartSheet, { showAddedToCart } from '@/components/AddedToCartSheet
 const Cart       = dynamic(() => import('@/components/Cart'),       { ssr: false })
 const OrderModal = dynamic(() => import('@/components/OrderModal'), { ssr: false })
 
-type Props = { product: ProductPageData; addons?: Addon[] }
+// activeCategories: for the footer's «Okazje» list (see Footer).
+type Props = { product: ProductPageData; addons?: Addon[]; activeCategories?: Category[] | null }
 
-export default function ProductPageClient({ product: pageProduct, addons = [] }: Props) {
+export default function ProductPageClient({ product: pageProduct, addons = [], activeCategories }: Props) {
   // seoTitle is not shown on the page; here it only feeds the image alts. The
   // cart (and so the order / Telegram message) gets the product as before.
   const { seoTitle, ...product } = pageProduct
@@ -263,7 +265,7 @@ export default function ProductPageClient({ product: pageProduct, addons = [] }:
         </div>
       </main>
 
-      <Footer />
+      <Footer categories={activeCategories} />
       <Cart addons={addons} onCheckout={() => setModalOpen(true)} />
       <OrderModal isOpen={modalOpen} onClose={() => setModalOpen(false)} source="cart" />
       <AddedToCartSheet />
