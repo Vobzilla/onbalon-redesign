@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next'
-import { getActiveProductSitemapEntries } from '@/lib/products'
+import { getActiveCategories, getActiveProductSitemapEntries } from '@/lib/products'
 import { CATEGORY_PAGES } from '@/lib/categories'
 
 // Built on every request, so admin changes show up without a deploy. The
@@ -25,7 +25,8 @@ async function productEntries() {
 // updatedAt; static pages have none, so they omit it rather than claim
 // "changed at build time".
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const products = await productEntries()
+  // getActiveCategories() never throws: null when unavailable.
+  const [products, activeCategories] = await Promise.all([productEntries(), getActiveCategories()])
   const productUrls: MetadataRoute.Sitemap = products.map(p => ({
     url: `${BASE}/product/${p.id}`,
     lastModified: p.updatedAt,
@@ -34,7 +35,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
 
   // Category pages: no lastModified, their text has no stored change date.
-  const categoryUrls: MetadataRoute.Sitemap = CATEGORY_PAGES.map(c => ({
+  // Only categories with active products (an empty one stays reachable and
+  // indexable, just not advertised); all of them when that list is unavailable.
+  const categoryPages = activeCategories
+    ? CATEGORY_PAGES.filter(c => activeCategories.includes(c.category))
+    : CATEGORY_PAGES
+  const categoryUrls: MetadataRoute.Sitemap = categoryPages.map(c => ({
     url: `${BASE}/${c.slug}`,
     changeFrequency: 'weekly',
     priority: 0.8,
