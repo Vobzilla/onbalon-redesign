@@ -7,7 +7,7 @@ import ScrollToTop from '@/components/ScrollToTop'
 import CheckoutFlow from '@/components/CheckoutFlow'
 import CategoryProducts from '@/components/CategoryProducts'
 import ContactButton from '@/components/ContactButton'
-import { CATEGORY_PAGES, getCategoryPage, type CategoryPage as CategoryPageData } from '@/lib/categories'
+import { CATEGORY_PAGES, EMPTY_CATEGORY_TEXT, getCategoryPage, type CategoryPage as CategoryPageData } from '@/lib/categories'
 import { getActiveProducts } from '@/lib/products'
 import { listCartAddons } from '@/lib/addons'
 
@@ -100,7 +100,21 @@ export default async function CategoryPage({ slug }: { slug: string }) {
             ))}
           </nav>
 
-          <CategoryProducts products={products} />
+          {products.length > 0 ? (
+            <CategoryProducts products={products} />
+          ) : (
+            // No active products (e.g. a seasonal category off season): the
+            // page stays up and indexed, with a way back to the catalog
+            // instead of an empty grid.
+            <section className="about-cta-box cat-cta">
+              <p className="about-cta-title">{page.emptyText ?? EMPTY_CATEGORY_TEXT}</p>
+              <div className="about-cta-btns">
+                <Link href="/#products" className="btn-secondary">
+                  Zobacz wszystkie zestawy
+                </Link>
+              </div>
+            </section>
+          )}
 
           <section className="about-cta-box cat-cta">
             <h2 className="about-cta-title">Nie znalazłeś idealnego zestawu?</h2>

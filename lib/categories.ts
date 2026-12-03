@@ -10,7 +10,12 @@ export type CategoryPage = {
   description: string
   h1: string
   intro: string
+  // Shown instead of the product grid while the category has no active
+  // products (EMPTY_CATEGORY_TEXT when not set).
+  emptyText?: string
 }
+
+export const EMPTY_CATEGORY_TEXT = 'Chwilowo nie mamy zestawów w tej kategorii.'
 
 export const CATEGORY_PAGES: CategoryPage[] = [
   {
@@ -84,6 +89,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     description: 'Balony na Walentynki w Szczecinie: zestawy z helem dla ukochanej osoby. Dostawa pod drzwi, potwierdzenie zamówienia w 15 minut.',
     h1: 'Balony na Walentynki',
     intro: '«Kocham Cię» można powiedzieć na wiele sposobów. Ten jeszcze długo unosi się pod sufitem. Zestawy balonów z helem na Walentynki — z dostawą po Szczecinie.',
+    emptyText: 'Zestawy walentynkowe wrócą w styczniu.',
   },
   {
     slug: 'balony-na-swieta-i-sylwestra',
@@ -92,6 +98,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     description: 'Balony z helem na Święta i Sylwestra w Szczecinie: zestawy do domu, na imprezę i w prezencie. Dostawa pod drzwi, zamówienie bez rejestracji.',
     h1: 'Balony na Święta i Sylwestra',
     intro: 'Trochę więcej blasku na Święta i Sylwestra. Zestawy balonów z helem do domu, na imprezę albo w prezencie — dowozimy po Szczecinie.',
+    emptyText: 'Zestawy świąteczne wrócą w grudniu.',
   },
 ]
 
