@@ -1,3 +1,5 @@
+/// <reference types="react-dom/canary" />
+import ReactDOM from "react-dom";
 import CookieBanner from "@/components/CookieBanner";
 import ContactClickTracker from "@/components/ContactClickTracker";
 import MetaPageView from "@/components/MetaPageView";
@@ -10,6 +12,13 @@ const GOOGLE_ADS_ID = "AW-16531023419";
 // Scoped to the public site only — /admin/* uses the root layout directly and
 // never renders this, so owners' own actions never hit GA/Ads/Meta Pixel.
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
+  // Product photos (catalog, category and product pages, the hero block —
+  // the home LCP) come from Cloudinary: open that connection while the HTML
+  // is still arriving instead of after the <img> is found. React puts it in
+  // <head> once per page. No crossOrigin: the photos are plain <img>s
+  // without CORS, so a CORS connection would go unused.
+  ReactDOM.preconnect("https://res.cloudinary.com");
+
   return (
     <>
       {/* No <noscript> Pixel image: React turns an <img> into a
