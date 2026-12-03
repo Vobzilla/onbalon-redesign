@@ -722,6 +722,27 @@ a {
   outline-offset: 3px;
 }
 
+/* ≤900px: the block sits under the hero stats (single-column hero), full
+   column width, 4:3 photo (the matching <source> in SeasonalFeature.tsx). */
+@media (max-width: 900px) {
+  .seasonal-card {
+    max-width: none;
+    margin-left: 0;
+  }
+
+  .seasonal-photo {
+    aspect-ratio: 4 / 3;
+  }
+
+  .seasonal-body {
+    padding: 24px 22px 26px;
+  }
+
+  .seasonal-title {
+    font-size: 30px;
+  }
+}
+
 /* ─── Hero mobile ────────────────────────────────────────────────────────── */
 @media (max-width: 860px) {
   .hero {
@@ -731,10 +752,6 @@ a {
   .hero-inner {
     grid-template-columns: 1fr;
     gap: 36px;
-  }
-
-  .hero-right {
-    display: none;
   }
 
   .hero-title {
@@ -2494,10 +2511,6 @@ a.show-more-btn {
 
   .hero-inner {
     grid-template-columns: 1fr;
-  }
-
-  .hero-right {
-    display: none;
   }
 
   .prod-grid {
