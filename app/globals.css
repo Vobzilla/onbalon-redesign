@@ -733,7 +733,8 @@ a {
    layers on top of the card: no clicks, only transform animates, so the
    browser moves ready layers on the compositor (no layout or paint per
    frame). */
-.seasonal-snow {
+.seasonal-snow,
+.seasonal-hearts {
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -772,6 +773,172 @@ a {
   }
   to {
     transform: translate3d(var(--dx), 0, 0);
+  }
+}
+
+/* Animation 'hearts' (Hearts in SeasonalFeature.tsx): same layer as the
+   snow. Each heart is a column 16px taller than the card at both ends with
+   the heart at its top: translateY(100%) puts the heart just below the
+   card, translateY(0) just above it, whatever the card height. The sway
+   (±8px, 2.5 waves per rise) is part of the same long rise animation
+   (x points every 2.5%), not a separate short one: Chrome wakes the main
+   thread at every iteration end. For the same reason one iteration holds two
+   rises (0–50% and 50–100%, the second swaying the other way; the jump back
+   down at 50% happens while the heart is transparent), which halves those
+   wake-ups. --sw (1 or -1) sets the sway direction; duration (two rises)
+   and delay come from inline styles. Each rise fades in over the first 10%
+   of the way and out over the last 15%. Only transform and opacity
+   animate. */
+.seasonal-heart {
+  position: absolute;
+  top: -16px;
+  bottom: -16px;
+  width: var(--s);
+  opacity: 0;
+  animation: seasonal-heart linear infinite;
+  will-change: transform, opacity;
+}
+
+.seasonal-heart svg {
+  display: block;
+  width: var(--s);
+  height: var(--s);
+}
+
+@keyframes seasonal-heart {
+  0% {
+    transform: translate3d(0, 100%, 0);
+    opacity: 0;
+  }
+  2.5% {
+    transform: translate3d(calc(var(--sw) * 5.66px), 95%, 0);
+  }
+  5% {
+    transform: translate3d(calc(var(--sw) * 8.00px), 90%, 0);
+    opacity: .9;
+  }
+  7.5% {
+    transform: translate3d(calc(var(--sw) * 5.66px), 85%, 0);
+  }
+  10% {
+    transform: translate3d(0, 80%, 0);
+  }
+  12.5% {
+    transform: translate3d(calc(var(--sw) * -5.66px), 75%, 0);
+  }
+  15% {
+    transform: translate3d(calc(var(--sw) * -8.00px), 70%, 0);
+  }
+  17.5% {
+    transform: translate3d(calc(var(--sw) * -5.66px), 65%, 0);
+  }
+  20% {
+    transform: translate3d(0, 60%, 0);
+  }
+  22.5% {
+    transform: translate3d(calc(var(--sw) * 5.66px), 55%, 0);
+  }
+  25% {
+    transform: translate3d(calc(var(--sw) * 8.00px), 50%, 0);
+  }
+  27.5% {
+    transform: translate3d(calc(var(--sw) * 5.66px), 45%, 0);
+  }
+  30% {
+    transform: translate3d(0, 40%, 0);
+  }
+  32.5% {
+    transform: translate3d(calc(var(--sw) * -5.66px), 35%, 0);
+  }
+  35% {
+    transform: translate3d(calc(var(--sw) * -8.00px), 30%, 0);
+  }
+  37.5% {
+    transform: translate3d(calc(var(--sw) * -5.66px), 25%, 0);
+  }
+  40% {
+    transform: translate3d(0, 20%, 0);
+  }
+  42.5% {
+    transform: translate3d(calc(var(--sw) * 5.66px), 15%, 0);
+    opacity: .9;
+  }
+  45% {
+    transform: translate3d(calc(var(--sw) * 8.00px), 10%, 0);
+  }
+  47.5% {
+    transform: translate3d(calc(var(--sw) * 5.66px), 5%, 0);
+  }
+  50% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  50.05% {
+    transform: translate3d(0, 100%, 0);
+    opacity: 0;
+  }
+  52.5% {
+    transform: translate3d(calc(var(--sw) * -5.66px), 95%, 0);
+  }
+  55% {
+    transform: translate3d(calc(var(--sw) * -8.00px), 90%, 0);
+    opacity: .9;
+  }
+  57.5% {
+    transform: translate3d(calc(var(--sw) * -5.66px), 85%, 0);
+  }
+  60% {
+    transform: translate3d(0, 80%, 0);
+  }
+  62.5% {
+    transform: translate3d(calc(var(--sw) * 5.66px), 75%, 0);
+  }
+  65% {
+    transform: translate3d(calc(var(--sw) * 8.00px), 70%, 0);
+  }
+  67.5% {
+    transform: translate3d(calc(var(--sw) * 5.66px), 65%, 0);
+  }
+  70% {
+    transform: translate3d(0, 60%, 0);
+  }
+  72.5% {
+    transform: translate3d(calc(var(--sw) * -5.66px), 55%, 0);
+  }
+  75% {
+    transform: translate3d(calc(var(--sw) * -8.00px), 50%, 0);
+  }
+  77.5% {
+    transform: translate3d(calc(var(--sw) * -5.66px), 45%, 0);
+  }
+  80% {
+    transform: translate3d(0, 40%, 0);
+  }
+  82.5% {
+    transform: translate3d(calc(var(--sw) * 5.66px), 35%, 0);
+  }
+  85% {
+    transform: translate3d(calc(var(--sw) * 8.00px), 30%, 0);
+  }
+  87.5% {
+    transform: translate3d(calc(var(--sw) * 5.66px), 25%, 0);
+  }
+  90% {
+    transform: translate3d(0, 20%, 0);
+  }
+  92.5% {
+    transform: translate3d(calc(var(--sw) * -5.66px), 15%, 0);
+    opacity: .9;
+  }
+  95% {
+    transform: translate3d(calc(var(--sw) * -8.00px), 10%, 0);
+  }
+  97.5% {
+    transform: translate3d(calc(var(--sw) * -5.66px), 5%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
   }
 }
 
@@ -1077,6 +1244,7 @@ a {
    text reads as dust, a frozen deer as a glitch). */
 @media (prefers-reduced-motion: reduce) {
   .seasonal-snow,
+  .seasonal-hearts,
   .seasonal-deer {
     display: none;
   }
@@ -1107,8 +1275,9 @@ a {
     font-size: 14px;
   }
 
-  /* Phones and tablets: 9 flakes. */
-  .seasonal-flake:nth-child(n + 10) {
+  /* Phones and tablets: 9 flakes, 7 hearts. */
+  .seasonal-flake:nth-child(n + 10),
+  .seasonal-heart:nth-child(n + 8) {
     display: none;
   }
 }

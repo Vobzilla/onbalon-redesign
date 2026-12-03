@@ -137,6 +137,52 @@ function SnowAndDeer() {
   )
 }
 
+// Hearts rising over the whole card ('hearts', Walentynki). Same idea as
+// the snow: one span per heart with its own speed, delay and sway
+// (globals.css, .seasonal-heart). d — seconds per rise (one iteration
+// holds two rises). The first 7 are spread evenly and are the ones left on
+// ≤900px, the last 3 fill the gaps on desktop.
+const HEARTS: { x: number; s: number; c: string; d: number; delay: number; sw: 1 | -1 }[] = [
+  { x: 6, s: 12, c: '#fda4af', d: 10.5, delay: -2, sw: 1 },
+  { x: 20, s: 9, c: '#ffffff', d: 12, delay: -8, sw: -1 },
+  { x: 35, s: 14, c: '#fb7185', d: 9.5, delay: -5, sw: 1 },
+  { x: 50, s: 10, c: '#fda4af', d: 11.5, delay: -10.5, sw: -1 },
+  { x: 65, s: 15, c: '#ffffff', d: 10, delay: -1, sw: -1 },
+  { x: 80, s: 8, c: '#fb7185', d: 12.5, delay: -6.5, sw: 1 },
+  { x: 93, s: 11, c: '#fda4af', d: 9, delay: -3.5, sw: -1 },
+  { x: 13, s: 13, c: '#fb7185', d: 11, delay: -9, sw: -1 },
+  { x: 43, s: 8, c: '#ffffff', d: 12, delay: -4, sw: 1 },
+  { x: 72, s: 12, c: '#fda4af', d: 9.5, delay: -7.5, sw: 1 },
+]
+
+// Decoration only: hidden from screen readers, never takes clicks; CSS
+// hides it with prefers-reduced-motion.
+function Hearts() {
+  return (
+    <div className="seasonal-hearts" aria-hidden="true">
+      {HEARTS.map((h, i) => (
+        <span
+          key={i}
+          className="seasonal-heart"
+          style={
+            {
+              left: `${h.x}%`,
+              '--s': `${h.s}px`,
+              '--sw': h.sw,
+              animationDuration: `${h.d * 2}s`,
+              animationDelay: `${h.delay}s`,
+            } as CSSProperties
+          }
+        >
+          <svg viewBox="0 0 24 24" fill={h.c} focusable="false">
+            <path d="M12 21s-7.5-4.6-9.5-9.2C1.1 8.4 3.3 5 6.8 5c2 0 3.4 1.1 5.2 3 1.8-1.9 3.2-3 5.2-3 3.5 0 5.7 3.4 4.3 6.8C19.5 16.4 12 21 12 21z" />
+          </svg>
+        </span>
+      ))}
+    </div>
+  )
+}
+
 export default function SeasonalFeature({ feature }: { feature: HeroFeature }) {
   const { product } = feature
   // React 18 doesn't know the camelCase fetchPriority prop; lowercase passes
@@ -180,6 +226,7 @@ export default function SeasonalFeature({ feature }: { feature: HeroFeature }) {
         </Link>
       </div>
       {feature.animation === 'snow+deer' && <SnowAndDeer />}
+      {feature.animation === 'hearts' && <Hearts />}
     </article>
   )
 }
