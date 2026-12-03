@@ -28,6 +28,20 @@ export default function SiteError({
     console.error(error)
   }, [error])
 
+  // The error page goes out with HTTP 200, so tell Google not to index it.
+  // Next 13.5 renders this boundary only in the browser (the server sends an
+  // empty __next_error__ shell, headers already sent), and a client component
+  // can't export metadata, so the robots tag is added to <head> here; Google
+  // reads it after rendering. Removed again when the page recovers
+  // («Spróbuj ponownie» or navigation), so it never sticks to a working page.
+  useEffect(() => {
+    const robots = document.createElement('meta')
+    robots.name = 'robots'
+    robots.content = 'noindex'
+    document.head.appendChild(robots)
+    return () => robots.remove()
+  }, [])
+
   // In Next 13.5 this boundary also catches notFound() and redirect() from
   // the pages below it (app/not-found.tsx sits above (site)), so a missing
   // product would show this page instead of the 404. Pass those on to Next.
