@@ -18,25 +18,26 @@ export type HeroFeature = {
   product: { id: number; name: string; category: string; price: number; image: string }
 }
 
-// Desktop (>900px): the photo box is 440×260 at full size (smaller on
-// narrower screens, same ratio). Phones and tablets (≤900px, the block sits
-// under the hero stats, full column width): 4:3. Cloudinary crops to exactly
-// that ratio (c_fill, g_auto picks the subject); widths cover 1×–3× screens.
+// Desktop (>900px): the photo box is 440×300 at full size (smaller on
+// narrower screens, same ratio); 1× and 2×. Phones and tablets (≤900px, the
+// block sits under the hero stats, full column width): square, 1×–3×.
+// Cloudinary crops to exactly that ratio (c_fill, g_auto picks the subject).
 const DESKTOP = {
   w: 440,
-  h: 260,
-  widths: [320, 440, 660, 880],
+  h: 300,
+  widths: [440, 880],
   // Right column: (viewport − 144 px padding/gap) × 0.85/2.15 below the
   // 1280 px container, capped at 440 px.
   sizes: '(max-width: 1260px) calc((100vw - 144px) * 0.4), 440px',
 }
 const MOBILE = {
-  w: 4,
-  h: 3,
+  w: 1,
+  h: 1,
   widths: [360, 480, 640, 828, 1080],
   // Hero side padding is 24px each side at every width ≤900px (the ≤900px
-  // rule in globals.css overrides the 20px of the ≤860px one).
-  sizes: 'calc(100vw - 48px)',
+  // rule in globals.css overrides the 20px of the ≤860px one); from 601px
+  // the card is capped at 460px.
+  sizes: '(max-width: 600px) calc(100vw - 48px), 460px',
 }
 const MOBILE_MEDIA = '(max-width: 900px)'
 
@@ -73,8 +74,8 @@ const FLAKES: { x: number; s: number; o: number; d: number; delay: number; dx: n
 ]
 
 // Decoration only: hidden from screen readers, never takes clicks
-// (pointer-events: none), only transform is animated. CSS hides the deer on
-// ≤900px and both layers with prefers-reduced-motion.
+// (pointer-events: none), only transform is animated. CSS hides both layers
+// with prefers-reduced-motion.
 function SnowAndDeer() {
   return (
     <>
@@ -100,8 +101,8 @@ function SnowAndDeer() {
         <div className="seasonal-deer-run">
           <div className="seasonal-deer-hop">
             <svg
-              width="96"
-              height="64"
+              width="72"
+              height="48"
               viewBox="0 0 120 80"
               fill="#f0c878"
               stroke="#f0c878"
@@ -142,8 +143,8 @@ export default function SeasonalFeature({ feature }: { feature: HeroFeature }) {
     <article className="seasonal-card" style={{ background: feature.bg }}>
       <Link href={`/product/${product.id}`} className="seasonal-photo">
         <picture>
-          {/* One block, two crops: the browser takes the 4:3 source on
-              ≤900px and the img's 440×260 srcset above that, and loads
+          {/* One block, two crops: the browser takes the square source on
+              ≤900px and the img's 440×300 srcset above that, and loads
               only the one it picked. */}
           <source media={MOBILE_MEDIA} srcSet={srcSetFor(product.image, MOBILE)} sizes={MOBILE.sizes} />
           <img
