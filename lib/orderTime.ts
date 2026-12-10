@@ -82,6 +82,16 @@ export function earliestOrderTime(type: OrderTimeType, now: number = Date.now())
   return earliest.h < firstHour ? toInputValue({ ...earliest, h: firstHour, mi: 0 }) : toInputValue(earliest)
 }
 
+// Night hours on the Warsaw clock, whatever the device's time zone: from
+// contactQuietFromHour:00 up to contactQuietToHour:00 (22:00–06:59), when we
+// confirm orders in the morning rather than within 15 minutes.
+export function isQuietContactTime(now: number = Date.now()): boolean {
+  const h = wallAt(now).h
+  const from = availability.contactQuietFromHour
+  const to = availability.contactQuietToHour
+  return from > to ? h >= from || h < to : h >= from && h < to
+}
+
 // "18.11, 09:00" for the customer-facing error.
 export function formatShortOrderTime(value: string): string {
   const w = parseInputValue(value)

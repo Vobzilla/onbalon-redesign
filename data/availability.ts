@@ -17,6 +17,12 @@ export const availability = {
   // Самовивіз: найраніше зараз + pickupLeadHours (без інших правил).
   pickupLeadHours: 5,
 
+  // Нічне вікно контакту (варшавський час, lib/orderTime.ts): з
+  // contactQuietFromHour:00 до contactQuietToHour:00 замовлення приймаємо,
+  // але форма пише, що підтвердимо з contactQuietToHour:00, а не за 15 хвилин.
+  contactQuietFromHour: 22,
+  contactQuietToHour: 7,
+
   // Повне закриття (доставка І самовивіз) — показує банер
   fullyClosed: false,
   closedMessage: "Przerwa urlopowa. Wracamy wkrótce!",

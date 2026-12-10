@@ -5,7 +5,7 @@ import { useCart, lineKey, missingAddonText } from '@/context/CartContext'
 import Confetti from './Confetti'
 import { availability } from '@/data/availability'
 import { ORDER_FAILED_MESSAGE } from '@/lib/orderMessages'
-import { earliestOrderTime, formatShortOrderTime } from '@/lib/orderTime'
+import { earliestOrderTime, formatShortOrderTime, isQuietContactTime } from '@/lib/orderTime'
 import { track, gaItems, isTestOrder, trackMeta, metaContents } from '@/lib/track'
 // Same normalization as the server ("70001", "70 001" → "70-001").
 import { normalizePostalCode } from '@/lib/telegramOrder'
@@ -60,8 +60,13 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
   const [recipientNameError, setRecipientNameError]   = useState('')
   const [recipientPhoneError, setRecipientPhoneError] = useState('')
 
+  // Night on the Warsaw clock (22:00–06:59): we confirm from 7:00, not within
+  // 15 minutes. Checked when the form opens and again when it is sent.
+  const [quiet, setQuiet] = useState(false)
+
   useEffect(() => {
     if (!isOpen) return
+    setQuiet(isQuietContactTime())
     const earliest = earliestOrderTime(deliveryType)
     setDateMin(earliest)
     setDateValue(earliest)
@@ -229,6 +234,8 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
     const orderItems = items
     if (!testOrder) track('order_submit', { currency: 'PLN', value: orderValue, delivery_type: deliveryType })
 
+    // The success screen's wording follows the time the order is sent.
+    setQuiet(isQuietContactTime())
     setLoading(true)
     let failCode = 'network'
     let httpStatus: number | undefined
@@ -301,9 +308,11 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
               <p className="order-number">Numer: <strong>{orderId}</strong></p>
             )}
             <p>
-              {deliveryType === 'delivery'
-                ? 'Skontaktujemy się z Tobą w ciągu 15 minut, aby potwierdzić szczegóły dostawy.'
-                : 'Skontaktujemy się z Tobą w ciągu 15 minut, aby potwierdzić godzinę odbioru.'}
+              {quiet
+                ? 'Odezwiemy się od 7:00 rano, żeby potwierdzić szczegóły.'
+                : deliveryType === 'delivery'
+                  ? 'Skontaktujemy się z Tobą w ciągu 15 minut, aby potwierdzić szczegóły dostawy.'
+                  : 'Skontaktujemy się z Tobą w ciągu 15 minut, aby potwierdzić godzinę odbioru.'}
             </p>
             {sentContact && (
               <p className="order-contact">
@@ -319,7 +328,11 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
         ) : (
           <>
             <h2 className="modal-title">Złóż zamówienie</h2>
-            <p className="modal-sub">Wypełnij formularz — odezwiemy się w ciągu 15 minut, żeby potwierdzić zamówienie.</p>
+            <p className="modal-sub">
+              {quiet
+                ? 'Przyjmujemy zamówienia całą dobę. Złożone po 22:00 potwierdzamy od 7:00 rano.'
+                : 'Wypełnij formularz — odezwiemy się w ciągu 15 minut, żeby potwierdzić zamówienie.'}
+            </p>
 
             <div className="order-summary">
               {items.map(({ product, qty, selectedColor }) => (
