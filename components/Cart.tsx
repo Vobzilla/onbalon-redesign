@@ -1,16 +1,20 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { useCart, lineKey, type AddonOption, type CartAddonLine } from '@/context/CartContext'
+import { useCart, lineKey, addonNeedsText, missingAddonText, type AddonOption, type CartAddonLine } from '@/context/CartContext'
+import { ADDON_TEXT_MAX } from '@/data/addons'
 import { track, gaItems } from '@/lib/track'
 
 type Props = { onCheckout: () => void; addons?: AddonOption[] }
 
-type AddonRow = { key: string; addonId: number | null; name: string; price: number; qty: number }
+type AddonRow = { key: string; addonId: number | null; name: string; price: number; qty: number; text: string }
 
 export default function Cart({ onCheckout, addons: active = [] }: Props) {
-  const { items, addons, totalPrice, isOpen, closeCart, changeQty, setAddonQty, syncAddons, loaded } = useCart()
+  const { items, addons, totalPrice, isOpen, closeCart, changeQty, setAddonQty, setAddonText, syncAddons, loaded } = useCart()
+  // The card text fields, by row key, and the one showing «Wpisz treść bileciku».
+  const textRefs = useRef<Record<string, HTMLTextAreaElement | null>>({})
+  const [textErrorKey, setTextErrorKey] = useState<string | null>(null)
 
   useEffect(() => {
     if (!isOpen) return
@@ -30,12 +34,31 @@ export default function Cart({ onCheckout, addons: active = [] }: Props) {
   const lineFor = (a: AddonOption) =>
     addons.find(l => (l.addonId !== null ? l.addonId === a.id : l.name === a.name))
   const rows: AddonRow[] = [
-    ...active.map(a => ({ key: `a${a.id}`, addonId: a.id, name: a.name, price: a.price, qty: lineFor(a)?.qty ?? 0 })),
+    ...active.map(a => ({ key: `a${a.id}`, addonId: a.id, name: a.name, price: a.price, qty: lineFor(a)?.qty ?? 0, text: lineFor(a)?.text ?? '' })),
     ...addons
       .filter((l: CartAddonLine) => !active.some(a => (l.addonId !== null ? l.addonId === a.id : l.name === a.name)))
-      .map(l => ({ key: `o${l.addonId ?? l.name}`, addonId: l.addonId, name: l.name, price: l.price, qty: l.qty })),
+      .map(l => ({ key: `o${l.addonId ?? l.name}`, addonId: l.addonId, name: l.name, price: l.price, qty: l.qty, text: l.text ?? '' })),
   ]
-  const setQty = (r: AddonRow, qty: number) => setAddonQty({ addonId: r.addonId, name: r.name, price: r.price }, qty)
+  const setQty = (r: AddonRow, qty: number) => {
+    if (qty === 0 && textErrorKey === r.key) setTextErrorKey(null)
+    setAddonQty({ addonId: r.addonId, name: r.name, price: r.price }, qty)
+  }
+
+  // An add-on that needs a text (the card) can't go to the order form
+  // without one: show the error at its field and put the cursor there.
+  function checkout() {
+    const missing = missingAddonText(addons)
+    const row = missing && rows.find(r => r.qty > 0 && (r.addonId !== null ? r.addonId === missing.addonId : r.name === missing.name))
+    if (row) {
+      setTextErrorKey(row.key)
+      const field = textRefs.current[row.key]
+      field?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      field?.focus({ preventScroll: true })
+      return
+    }
+    closeCart()
+    onCheckout()
+  }
 
   return (
     <>
@@ -83,19 +106,45 @@ export default function Cart({ onCheckout, addons: active = [] }: Props) {
                 <div className="cart-addons">
                   <p className="prod-page-section-label">Dodaj do zamówienia</p>
                   {rows.map(r => (
-                    <div key={r.key} className="cart-addon-row">
-                      <div className="ci-info">
-                        <p className="cart-addon-name">{r.name}</p>
-                        <p className="ci-price">{r.qty > 0 ? `${r.price * r.qty} zł` : `${r.price} zł`}</p>
-                      </div>
-                      {r.qty > 0 ? (
-                        <div className="ci-qty">
-                          <button className="qty-btn" onClick={() => setQty(r, r.qty - 1)} aria-label={`Mniej: ${r.name}`}>−</button>
-                          <span className="qty-n">{r.qty}</span>
-                          <button className="qty-btn" onClick={() => setQty(r, r.qty + 1)} aria-label={`Więcej: ${r.name}`}>+</button>
+                    <div key={r.key} className="cart-addon-item">
+                      <div className="cart-addon-row">
+                        <div className="ci-info">
+                          <p className="cart-addon-name">{r.name}</p>
+                          <p className="ci-price">{r.qty > 0 ? `${r.price * r.qty} zł` : `${r.price} zł`}</p>
                         </div>
-                      ) : (
-                        <button className="cart-addon-add" onClick={() => setQty(r, 1)}>+ Dodaj</button>
+                        {r.qty > 0 ? (
+                          <div className="ci-qty">
+                            <button className="qty-btn" onClick={() => setQty(r, r.qty - 1)} aria-label={`Mniej: ${r.name}`}>−</button>
+                            <span className="qty-n">{r.qty}</span>
+                            <button className="qty-btn" onClick={() => setQty(r, r.qty + 1)} aria-label={`Więcej: ${r.name}`}>+</button>
+                          </div>
+                        ) : (
+                          <button className="cart-addon-add" onClick={() => setQty(r, 1)}>+ Dodaj</button>
+                        )}
+                      </div>
+                      {r.qty > 0 && addonNeedsText(r) && (
+                        <div className="cart-addon-text">
+                          <label htmlFor={`addon-text-${r.key}`}>Treść bileciku *</label>
+                          <textarea
+                            id={`addon-text-${r.key}`}
+                            ref={el => { textRefs.current[r.key] = el }}
+                            rows={3}
+                            maxLength={ADDON_TEXT_MAX}
+                            placeholder="Np. Wszystkiego najlepszego, Kasiu! Mama i Tata"
+                            value={r.text}
+                            onChange={e => {
+                              setAddonText({ addonId: r.addonId, name: r.name }, e.target.value)
+                              if (textErrorKey === r.key) setTextErrorKey(null)
+                            }}
+                            aria-invalid={textErrorKey === r.key || undefined}
+                            style={textErrorKey === r.key ? { borderColor: '#e53e3e' } : undefined}
+                          />
+                          <div className="cart-addon-text-meta">
+                            <span className="form-hint">Jeśli bilecików jest kilka, oddziel treści.</span>
+                            <span className="cart-addon-text-count">{r.text.length}/{ADDON_TEXT_MAX}</span>
+                          </div>
+                          {textErrorKey === r.key && <span className="cart-addon-text-error">Wpisz treść bileciku.</span>}
+                        </div>
                       )}
                     </div>
                   ))}
@@ -111,7 +160,7 @@ export default function Cart({ onCheckout, addons: active = [] }: Props) {
               <span>Razem</span>
               <span className="cart-total-price">{totalPrice} zł</span>
             </div>
-            <button className="btn-primary btn-full" onClick={() => { closeCart(); onCheckout() }}>
+            <button className="btn-primary btn-full" onClick={checkout}>
               Złóż zamówienie
             </button>
           </div>

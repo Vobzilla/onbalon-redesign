@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, FormEvent } from 'react'
-import { useCart, lineKey } from '@/context/CartContext'
+import { useCart, lineKey, missingAddonText } from '@/context/CartContext'
 import Confetti from './Confetti'
 import { availability } from '@/data/availability'
 import { ORDER_FAILED_MESSAGE } from '@/lib/orderMessages'
@@ -34,8 +34,11 @@ function tooEarlyMessage(earliest: string) {
 }
 
 export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) {
-  const { items, addons, totalPrice, clear } = useCart()
+  const { items, addons, totalPrice, clear, openCart } = useCart()
   const [sent, setSent]               = useState(false)
+  // A card add-on without its text (e.g. a cart saved before the cart asked
+  // for it): the form sends the customer back to the cart to write it.
+  const [addonTextMissing, setAddonTextMissing] = useState(false)
   const [loading, setLoading]         = useState(false)
   const [error, setError]             = useState('')
   const [phoneError, setPhoneError]   = useState('')
@@ -147,6 +150,14 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
     setPostalError('')
     setRecipientNameError('')
     setRecipientPhoneError('')
+    setAddonTextMissing(false)
+
+    if (missingAddonText(addons)) {
+      setError('Wpisz treść bileciku.')
+      setAddonTextMissing(true)
+      formError('addon_text_missing')
+      return
+    }
 
     const fd      = new FormData(e.currentTarget)
     const name    = String(fd.get('name')    || '').trim()
@@ -229,7 +240,9 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
         body: JSON.stringify({
           name, contact, address, ...(deliveryType === 'delivery' ? { postalCode } : {}),
           date, notes, deliveryType, ...recipient, items,
-          addons: addons.map(({ name, price, qty }) => ({ name, price, qty })),
+          addons: addons.map(({ name, price, qty, text }) => (
+            text?.trim() ? { name, price, qty, text: text.trim() } : { name, price, qty }
+          )),
           totalPrice,
         }),
       })
@@ -263,7 +276,7 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
 
   function handleClose() {
     onClose()
-    setTimeout(() => { setSent(false); setError(''); setPhoneError(''); setDateError(''); setPostalError(''); setDeliveryType('delivery'); setOrderId(null); setSentContact('')
+    setTimeout(() => { setSent(false); setError(''); setPhoneError(''); setDateError(''); setPostalError(''); setDeliveryType('delivery'); setOrderId(null); setSentContact(''); setAddonTextMissing(false)
       setRecipientOn(false); setRecipientName(''); setRecipientPhone(''); setRecipientNameError(''); setRecipientPhoneError('') }, 300)
   }
 
@@ -320,7 +333,10 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
               ))}
               {addons.map(addon => (
                 <div key={`${addon.addonId ?? ''}-${addon.name}`} className="summary-line">
-                  <span className="summary-name">+ {addon.name} × {addon.qty}</span>
+                  <span className="summary-name">
+                    + {addon.name} × {addon.qty}
+                    {addon.text?.trim() && <span className="summary-variant summary-note">„{addon.text.trim()}”</span>}
+                  </span>
                   <span className="summary-price">{addon.price * addon.qty} zł</span>
                 </div>
               ))}
@@ -522,6 +538,11 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
               </div>
 
               {error && <p className="form-error">{error}</p>}
+              {addonTextMissing && (
+                <button type="button" className="btn-ghost" style={{ marginBottom: '12px' }} onClick={() => { handleClose(); openCart() }}>
+                  Wróć do koszyka
+                </button>
+              )}
 
               <div className="modal-actions">
                 <button type="button" className="btn-ghost" onClick={handleClose}>Anuluj</button>

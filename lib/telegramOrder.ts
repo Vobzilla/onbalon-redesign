@@ -3,7 +3,13 @@
 
 import { isEarlierThanAllowed } from './orderTime'
 
-export type OrderAddon = { name: string; price: number; qty: number }
+// text: the customer's message for a card add-on (Bilecik); optional, so a
+// payload without it (older tab) is taken as before.
+export type OrderAddon = { name: string; price: number; qty: number; text?: string }
+
+// Plenty for the cart's 200-character card text, and keeps the message well
+// inside Telegram's 4096-character limit even if a client sends more.
+const ADDON_TEXT_LIMIT = 500
 
 export type OrderItem = {
   product: { name: string; price: number; image: string }
@@ -41,9 +47,10 @@ function toAddons(list: unknown): OrderAddon[] {
   if (!Array.isArray(list)) return []
   return list.flatMap(a => {
     if (typeof a !== 'object' || a === null) return []
-    const { name, price, qty } = a as Record<string, unknown>
+    const { name, price, qty, text } = a as Record<string, unknown>
     if (typeof name !== 'string' || !name.trim()) return []
-    return [{ name: name.trim(), price: Number(price), qty: Number(qty) }]
+    const note = typeof text === 'string' ? text.trim().slice(0, ADDON_TEXT_LIMIT) : ''
+    return [{ name: name.trim(), price: Number(price), qty: Number(qty), ...(note ? { text: note } : {}) }]
   })
 }
 
@@ -191,7 +198,12 @@ export function buildOrderMessage(
       .join('\n')
 
   const addonLines = addons
-    .map(a => `  ➕ ${escapeHtml(a.name)} × ${a.qty} = ${a.price * a.qty} zł`)
+    .map(a => {
+      const line = `  ➕ ${escapeHtml(a.name)} × ${a.qty} = ${a.price * a.qty} zł`
+      // The card text, line breaks kept and indented under the add-on.
+      const text = a.text ? `\n    ✉️ Treść: ${escapeHtml(a.text).replace(/\r?\n/g, '\n      ')}` : ''
+      return line + text
+    })
     .join('\n')
 
   // The total shown is the customer's; a different server-side sum is only

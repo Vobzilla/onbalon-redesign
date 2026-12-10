@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react'
 import { Product } from '@/data/products'
+import { ADDONS_WITH_TEXT, ADDON_TEXT_MAX } from '@/data/addons'
 
 // A product in the cart. Add-ons are not part of it any more: they are their
 // own lines (CartAddonLine) with their own quantity.
@@ -21,7 +22,19 @@ export function lineKey(line: { product: { id: number }; selectedColor?: string 
 // addonId is null for add-ons moved over from an old cart whose name doesn't
 // match an active add-on (renamed or switched off); name and price are kept
 // as they were added.
-export type CartAddonLine = { addonId: number | null; name: string; price: number; qty: number }
+// text: what the customer wrote for an add-on in ADDONS_WITH_TEXT (the card's
+// message); optional, so carts saved before it existed still load.
+export type CartAddonLine = { addonId: number | null; name: string; price: number; qty: number; text?: string }
+
+// Does this add-on line need a text (data/addons.ts)?
+export function addonNeedsText(line: { addonId: number | null }): boolean {
+  return line.addonId !== null && ADDONS_WITH_TEXT.includes(line.addonId)
+}
+
+// The first add-on line that needs a text and has none yet, if any.
+export function missingAddonText(addons: CartAddonLine[]): CartAddonLine | undefined {
+  return addons.find(l => addonNeedsText(l) && !(l.text ?? '').trim())
+}
 // The active add-ons from the database, as the cart offers them.
 export type AddonOption = { id: number; name: string; price: number }
 
@@ -39,6 +52,8 @@ type CartContextType = {
   // Sets an add-on's quantity; 0 removes the line. Matched by addonId, or by
   // name for a line without one.
   setAddonQty: (addon: { addonId: number | null; name: string; price: number }, qty: number) => void
+  // Sets the text of an add-on line that is already in the cart.
+  setAddonText: (addon: { addonId: number | null; name: string }, text: string) => void
   // Gives lines without an id the id of the active add-on with the same name,
   // and refreshes name/price of lines that match an active add-on.
   syncAddons: (active: AddonOption[]) => void
@@ -100,7 +115,10 @@ export function parseStoredCart(raw: string | null): StoredCart {
     return {
       v: 2,
       items: Array.isArray(d.items) ? d.items.filter(isProductLine) : [],
-      addons: Array.isArray(d.addons) ? d.addons.filter(isAddonLine) : [],
+      addons: Array.isArray(d.addons)
+        ? d.addons.filter(isAddonLine).map(({ text, ...line }) =>
+            typeof text === 'string' && text ? { ...line, text: text.slice(0, ADDON_TEXT_MAX) } : line)
+        : [],
     }
   }
   return EMPTY
@@ -174,6 +192,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  // Removing the line (qty 0, above) removes its text with it.
+  const setAddonText = useCallback((addon: { addonId: number | null; name: string }, text: string) => {
+    setAddons(prev => prev.map(l => (sameAddon(l, addon) ? { ...l, text: text.slice(0, ADDON_TEXT_MAX) } : l)))
+  }, [])
+
   const syncAddons = useCallback((active: AddonOption[]) => {
     setAddons(prev => {
       let changed = false
@@ -198,7 +221,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   return (
     <CartContext.Provider value={{
       items, addons, totalCount, totalPrice,
-      addItem, changeQty, setAddonQty, syncAddons, clear,
+      addItem, changeQty, setAddonQty, setAddonText, syncAddons, clear,
       isOpen, openCart: () => setIsOpen(true), closeCart: () => setIsOpen(false),
       loaded,
     }}>

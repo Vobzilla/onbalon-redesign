@@ -2452,16 +2452,81 @@ a.show-more-btn {
   padding-top: 18px;
 }
 
+.cart-addon-item {
+  border-bottom: 1px solid var(--border);
+}
+
+.cart-addon-item:last-child {
+  border-bottom: none;
+}
+
 .cart-addon-row {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid var(--border);
 }
 
-.cart-addon-row:last-child {
-  border-bottom: none;
+/* The card text under «Bilecik» (add-ons in data/addons.ts). 16px so
+   iPhone doesn't zoom in; otherwise styled like the order form fields. */
+.cart-addon-text {
+  padding: 0 0 12px;
+}
+
+.cart-addon-text label {
+  display: block;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 5px;
+}
+
+.cart-addon-text textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border: 1.5px solid var(--border-dark);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, .8);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.35;
+  resize: vertical;
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+.cart-addon-text textarea:focus {
+  border-color: var(--accent);
+  background: white;
+}
+
+.cart-addon-text-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.cart-addon-text-meta .form-hint {
+  margin-top: 4px;
+}
+
+.cart-addon-text-count {
+  flex-shrink: 0;
+  font-size: .75rem;
+  color: var(--text-muted, #888);
+}
+
+.cart-addon-text-error {
+  display: block;
+  color: #e53e3e;
+  font-size: 12px;
+  margin-top: 4px;
 }
 
 .cart-addon-name {
@@ -2739,6 +2804,12 @@ a.show-more-btn {
   font-size: .76rem;
   color: var(--text-soft);
   margin-top: 1px;
+}
+
+/* The card text keeps the customer's line breaks. */
+.summary-note {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .summary-line-addon {
