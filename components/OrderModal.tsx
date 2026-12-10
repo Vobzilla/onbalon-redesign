@@ -294,8 +294,9 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
             </p>
             {sentContact && (
               <p className="order-contact">
-                Zadzwonimy na numer <strong style={{ whiteSpace: 'nowrap' }}>{sentContact}</strong>. Jeśli to nie Twój numer —{' '}
-                <a href="https://t.me/onbalon" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', fontWeight: 600 }}>napisz do nas</a>.
+                Zadzwonimy na numer <strong style={{ whiteSpace: 'nowrap' }}>{sentContact}</strong>. Jeśli to nie Twój numer — napisz lub zadzwoń do nas:{' '}
+                {/* The shop's number: it also has WhatsApp, Telegram and SMS. */}
+                <a href="tel:+48732977561" style={{ color: 'var(--accent)', fontWeight: 600, whiteSpace: 'nowrap' }}>+48 732-977-561</a>.
               </p>
             )}
             <button className="btn-primary" onClick={handleClose} style={{ marginTop: '24px' }}>
