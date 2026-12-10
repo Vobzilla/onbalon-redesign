@@ -16,21 +16,30 @@ import "./globals.css";
 // font-style: normal — Sansita's own design is what looks slanted) and no
 // font-weight 900. Weights 500–700 resolve to 800, as they did with 900 in
 // the set. Dropping the rest removes ~330 KB of preloaded fonts.
+// Preload: next/font preloads only the files of the subsets listed here; the
+// other subsets stay in the CSS and load on demand (unicode-range), so
+// ą/ę/ł still render. Sansita preloads just its latin 400 + 800 files — the
+// hero headline («Balony, które / tworzą magię.») — instead of all four.
 const sansita = Sansita({
   weight: ["400", "800"],
   style: ["normal"],
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   fallback: ["Arial", "sans-serif"],
   display: "swap",
   variable: "--font-serif",
 });
 
+// Not preloaded: on slow mobile connections its two files (~214 KB, the opsz
+// axis keeps the small text looking as designed) held back the first paint.
+// Until they arrive, text uses NewsreaderFallback (globals.css): Times New
+// Roman scaled to Newsreader's metrics, so the swap doesn't shift layout.
 const newsreader = Newsreader({
   weight: "variable",
   axes: ["opsz"],
   style: ["normal"],
   subsets: ["latin", "latin-ext"],
-  fallback: ["Georgia", "serif"],
+  preload: false,
+  fallback: ["NewsreaderFallback", "Georgia", "serif"],
   display: "swap",
   variable: "--font-sans",
   // next/font's automatic fallback-metric adjustment (which is what actually
