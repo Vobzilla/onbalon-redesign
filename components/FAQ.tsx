@@ -27,7 +27,7 @@ const FAQS = [
   },
   {
     q: "Czy mogę zamówić niestandardowe dekoracje?",
-    a: "Tak! Robimy dekoracje balonowe na każdą okazję: ścianki, girlandy, łuki, kolumny, duże cyfry i dekoracje stołów – na urodziny, roczek, chrzest, komunię, wesele i eventy firmowe. Montaż i demontaż w Szczecinie i okolicy są w cenie. Opisz swoje potrzeby, a przygotujemy indywidualną wycenę i projekt.",
+    a: "Tak! Robimy dekoracje balonowe na każdą okazję: ścianki, girlandy, łuki, kolumny i duże cyfry – na urodziny, roczek, chrzest, komunię, wesele i eventy firmowe. Na terenie Szczecina montaż i demontaż są w cenie, poza Szczecinem doliczamy koszt dojazdu. Opisz swoje potrzeby, a przygotujemy indywidualną wycenę i projekt.",
   },
   {
     q: "Jak dokonać płatności?",
