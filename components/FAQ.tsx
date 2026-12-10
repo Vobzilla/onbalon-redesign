@@ -10,24 +10,28 @@ const FAQS = [
     a: "Dowozimy o każdej porze — również wieczorami i w weekendy. Standardowy czas realizacji to 5–6 godzin. Na późne godziny i dni wolne prosimy o zamówienie z wyprzedzeniem 2–3 dni — napisz do nas, a ustalimy szczegóły.",
   },
   {
+    q: "Czy mogę zmienić gotowy zestaw?",
+    a: "Tak. Zestawy na stronie to gotowe pomysły, a nie zamknięty katalog. Zmienimy kolory i cyfry, dodamy balony albo przygotujemy mniejszą wersję. Napisz, czego potrzebujesz, a szczerze doradzimy, co będzie wyglądać najlepiej.",
+  },
+  {
     q: "Czy balony z helem długo wytrzymują?",
-    a: "Balony lateksowe z helem wytrzymują minimum 1–2 dni, foliowe od 3 do 7 dni. Na każdą imprezę wystarczy z zapasem!",
+    a: "Balony lateksowe z helem wytrzymują minimum 1–2 dni, foliowe od 3 do 7 dni. Pracujemy tylko na sprawdzonych, mocnych balonach, więc na każdą imprezę wystarczy z zapasem!",
   },
   {
     q: "Jaki jest obszar dostawy?",
-    a: "Dostarczamy na terenie Szczecina i okolic (do 15 km od centrum). Przy większej odległości skontaktuj się z nami — ustalimy szczegóły.",
+    a: "Balony z helem dowozimy sami, własnym transportem, po całym Szczecinie – Centrum, Pogodno, Niebuszewo, Gumieńce, Warszewo, Prawobrzeże i inne dzielnice – oraz w okolicy do 15 km: Police, Mierzyn, Dobra, Gryfino. Przy większej odległości skontaktuj się z nami – ustalimy szczegóły.",
   },
   {
     q: "Jak przebiega potwierdzenie zamówienia?",
-    a: "Po złożeniu zamówienia odezwiemy się do Ciebie w ciągu 15 minut — telefonicznie lub przez WhatsApp/Messenger. Potwierdzimy szczegóły i ustalimy dokładną godzinę dostawy.",
+    a: "Po złożeniu zamówienia odezwiemy się do Ciebie w ciągu 15 minut (w godzinach 7–22) — telefonicznie lub przez WhatsApp/Messenger. Potwierdzimy szczegóły i ustalimy dokładną godzinę dostawy.",
   },
   {
     q: "Czy mogę zamówić niestandardowe dekoracje?",
-    a: "Tak! Opisz swoje potrzeby i skontaktuj się z nami — przygotujemy indywidualną wycenę i projekt dopasowany do Twojej okazji.",
+    a: "Tak! Robimy dekoracje balonowe na każdą okazję: ścianki, girlandy, łuki, kolumny, duże cyfry i dekoracje stołów – na urodziny, roczek, chrzest, komunię, wesele i eventy firmowe. Montaż i demontaż w Szczecinie i okolicy są w cenie. Opisz swoje potrzeby, a przygotujemy indywidualną wycenę i projekt.",
   },
   {
     q: "Jak dokonać płatności?",
-    a: "Przyjmujemy gotówkę przy dostawie, przelew oraz BLIK. Szczegóły ustalamy podczas potwierdzenia zamówienia.",
+    a: "Płacisz dopiero po potwierdzeniu zamówienia, bez przedpłaty: gotówką przy dostawie, przelewem albo BLIK-iem. Szczegóły ustalamy podczas potwierdzenia.",
   },
   {
     q: "Czy wystawiacie fakturę VAT?",
@@ -35,7 +39,7 @@ const FAQS = [
   },
   {
     q: "Czy można odebrać balony osobiście?",
-    a: "Tak! Zapraszamy do naszego sklepu w Szczecinie. Aktualne godziny otwarcia znajdziesz na naszym profilu Google Maps.",
+    a: "Tak! Zapraszamy do naszego sklepu z balonami przy ul. Księdza Hugona Kołłątaja 14/u2 w Szczecinie. Godziny otwarcia znajdziesz na dole strony.",
   },
   {
     q: "Jak wcześnie należy złożyć zamówienie?",
