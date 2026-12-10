@@ -34,7 +34,9 @@ export function useAddToCart(source: 'catalog' | 'category') {
   function handleAdd(e: React.MouseEvent, product: CardProduct) {
     e.preventDefault()
     e.stopPropagation()
-    addItem(product)
+    // seoTitle is only for the card's photo alt — not stored in the cart.
+    const { seoTitle: _seoTitle, ...cartProduct } = product
+    addItem(cartProduct)
     // item_list_name, not `source`: GA4 reads `source` as the session's traffic source.
     track('add_to_cart', { currency: 'PLN', value: product.price, items: gaItems([{ product, qty: 1 }]), item_list_name: source })
     trackMeta('AddToCart', { ...metaContents([{ product, qty: 1 }]), content_name: product.name, currency: 'PLN', value: product.price, source })
@@ -64,7 +66,7 @@ export default function ProductCard({ product, added, onAdd, onOpen, priority = 
         <div className="prod-img-wrap">
           <Image
             src={product.image}
-            alt={product.name}
+            alt={product.seoTitle ?? product.name}
             fill
             sizes={sizes}
             className="prod-img"

@@ -43,10 +43,13 @@ const MOBILE = {
 const MOBILE_MEDIA = '(max-width: 900px)'
 
 // gravity: which part of the photo the crop keeps (see ImageGravity).
+// f_auto (AVIF where the browser takes it): this crop string is not one the
+// eager warm-up generates (lib/cloudinaryEager.ts), so unlike the card loader
+// it gains nothing from pinning f_webp.
 function photoUrl(src: string, width: number, ratio: { w: number; h: number }, gravity: ImageGravity = 'auto'): string {
   if (!src.includes('res.cloudinary.com') || !src.includes('/upload/')) return src
   const height = Math.round((width * ratio.h) / ratio.w)
-  return src.replace('/upload/', `/upload/f_webp,q_auto:good,c_fill,g_${gravity},w_${width},h_${height}/`)
+  return src.replace('/upload/', `/upload/f_auto,q_auto:good,c_fill,g_${gravity},w_${width},h_${height}/`)
 }
 
 function srcSetFor(src: string, box: typeof DESKTOP, gravity?: ImageGravity): string {

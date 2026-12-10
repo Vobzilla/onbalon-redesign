@@ -20,15 +20,20 @@ export type ProductWithDetails = {
   includes: string[];
   hasColorVariants: boolean;
   colorVariants: ColorVariant[];
+  // Descriptive name from the admin («Tytuł SEO»), null when not filled in.
+  // Only for search-facing text (alts, title, JSON-LD); never stored in the
+  // cart — the visible name, the cart, the order and analytics use `name`.
+  seoTitle: string | null;
 };
 
 // What a catalog card reads (ProductCard), and with it the cart line, the order
-// and the add_to_cart / AddToCart events. The home page sends only this to the
-// browser — not description/contents/includes/colorVariants of every product.
-export type CardProduct = Pick<ProductWithDetails, "id" | "name" | "category" | "price" | "image">;
+// and the add_to_cart / AddToCart events (seoTitle only for the photo alt). The
+// home page sends only this to the browser — not
+// description/contents/includes/colorVariants of every product.
+export type CardProduct = Pick<ProductWithDetails, "id" | "name" | "category" | "price" | "image" | "seoTitle">;
 
 export function toCardProduct(p: ProductWithDetails): CardProduct {
-  return { id: p.id, name: p.name, category: p.category, price: p.price, image: p.image };
+  return { id: p.id, name: p.name, category: p.category, price: p.price, image: p.image, seoTitle: p.seoTitle };
 }
 
 function toProduct(row: {
@@ -42,6 +47,7 @@ function toProduct(row: {
   contents: { name: string; detail: string; qty: number }[];
   includes: { text: string }[];
   colorVariants: { colorName: string; imageUrl: string }[];
+  seoTitle?: string | null;
 }): ProductWithDetails {
   return {
     id: row.id,
@@ -54,6 +60,8 @@ function toProduct(row: {
     includes: row.includes.map((i) => i.text),
     hasColorVariants: row.hasColorVariants,
     colorVariants: row.colorVariants.map((v) => ({ colorName: v.colorName, imageUrl: v.imageUrl })),
+    // `?.`: cache entries from before the seo_title column lack it.
+    seoTitle: row.seoTitle?.trim() || null,
   };
 }
 
@@ -136,8 +144,8 @@ export function parseProductId(param: string): number | null {
 // routes. `revalidate: 3600` mirrors the page's own time-based fallback, so
 // that fallback still refreshes actual data instead of re-rendering the same
 // stale cache entry every hour.
-// Product page only: adds the optional SEO title. Kept out of
-// ProductWithDetails so the catalog payload and the cart are unchanged.
+// The product page's data (seoTitle is part of ProductWithDetails now; the
+// page strips it before the cart, see ProductPageClient).
 export type ProductPageData = ProductWithDetails & { seoTitle: string | null };
 
 export const getActiveProductById = cache(

@@ -77,7 +77,12 @@ export default function Header() {
             height={48}
             className="logo-img"
             unoptimized
-            priority
+            // Eager (no lazy-load flash) but not `priority`: priority added a
+            // high-priority preload that competed with the hero photo.
+            // fetchPriority low: React's SSR adds a <link rel=preload> for every
+            // non-lazy <img> unless its fetchPriority is 'low'.
+            loading="eager"
+            fetchPriority="low"
           />
         </Link>
 
