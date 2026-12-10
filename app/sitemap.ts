@@ -47,7 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
 
   return [
-    { url: BASE,                              changeFrequency: 'weekly',  priority: 1.0 },
+    { url: `${BASE}/`,                         changeFrequency: 'weekly',  priority: 1.0 },
     ...categoryUrls,
     { url: `${BASE}/o-nas`,                   changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/polityka-prywatnosci`,    changeFrequency: 'yearly',  priority: 0.2 },
