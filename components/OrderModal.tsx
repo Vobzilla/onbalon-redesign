@@ -43,6 +43,8 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
   const [postalError, setPostalError] = useState('')
   const [deliveryType, setDeliveryType] = useState<DeliveryType>('delivery')
   const [orderId, setOrderId]         = useState<string | null>(null)
+  // The number the customer typed, shown back on the success screen.
+  const [sentContact, setSentContact] = useState('')
   // Date field: min and the starting value are set when the form opens and
   // when Dostawa/Odbiór is switched, never on a plain re-render.
   const [dateMin, setDateMin]         = useState('')
@@ -243,6 +245,7 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
       const data = await res.json().catch(() => ({}))
       newOrderId = typeof data.orderId === 'string' ? data.orderId : null
       setOrderId(newOrderId)
+      setSentContact(contact)
       setSent(true)
       clear()
     } catch (err) {
@@ -260,7 +263,7 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
 
   function handleClose() {
     onClose()
-    setTimeout(() => { setSent(false); setError(''); setPhoneError(''); setDateError(''); setPostalError(''); setDeliveryType('delivery'); setOrderId(null)
+    setTimeout(() => { setSent(false); setError(''); setPhoneError(''); setDateError(''); setPostalError(''); setDeliveryType('delivery'); setOrderId(null); setSentContact('')
       setRecipientOn(false); setRecipientName(''); setRecipientPhone(''); setRecipientNameError(''); setRecipientPhoneError('') }, 300)
   }
 
@@ -289,6 +292,12 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
                 ? 'Skontaktujemy się z Tobą w ciągu 15 minut, aby potwierdzić szczegóły dostawy.'
                 : 'Skontaktujemy się z Tobą w ciągu 15 minut, aby potwierdzić godzinę odbioru.'}
             </p>
+            {sentContact && (
+              <p className="order-contact">
+                Zadzwonimy na numer <strong style={{ whiteSpace: 'nowrap' }}>{sentContact}</strong>. Jeśli to nie Twój numer —{' '}
+                <a href="https://t.me/onbalon" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', fontWeight: 600 }}>napisz do nas</a>.
+              </p>
+            )}
             <button className="btn-primary" onClick={handleClose} style={{ marginTop: '24px' }}>
               Zamknij
             </button>
@@ -329,7 +338,7 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
               </div>
               <div className="form-row">
                 <label>
-                  Numer telefonu *
+                  Twój numer telefonu *
                   <input
                     name="contact"
                     type="tel"
@@ -339,6 +348,10 @@ export default function OrderModal({ isOpen, onClose, source = 'cart' }: Props) 
                     style={phoneError ? { borderColor: '#e53e3e' } : undefined}
                   />
                   {phoneError && <span style={{ color: '#e53e3e', fontSize: '12px', marginTop: '4px', display: 'block' }}>{phoneError}</span>}
+                  <span className="form-hint">
+                    Na ten numer zadzwonimy, żeby potwierdzić zamówienie.
+                    {deliveryType === 'delivery' && ' Jeśli balony są dla kogoś innego — zaznacz poniżej „Zamówienie odbierze inna osoba”.'}
+                  </span>
                 </label>
               </div>
 
