@@ -21,8 +21,8 @@ export const BUSINESS = {
   geo: { latitude: 53.4481383, longitude: 14.5502372 },
   // Days not listed are closed (Sunday).
   hours: [
-    { label: 'Pon–pt', days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '10:00', closes: '18:00' },
-    { label: 'Sob', days: ['Saturday'], opens: '09:00', closes: '18:00' },
+    { label: 'Pon–pt', days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '11:00', closes: '18:00' },
+    { label: 'Sob', days: ['Saturday'], opens: '09:00', closes: '17:00' },
   ],
   closedLabel: 'Niedz: nieczynne',
   googleMaps: 'https://maps.app.goo.gl/cbjatffpocY9LYQPA',
