@@ -13,6 +13,9 @@ export type CategoryPage = {
   // Shown instead of the product grid while the category has no active
   // products (EMPTY_CATEGORY_TEXT when not set).
   emptyText?: string
+  // Longer text for search, collapsed under the intro («Czytaj więcej»);
+  // every paragraph is in the server HTML (see CategoryPage).
+  seoText?: { paragraphs: string[] }
 }
 
 export const EMPTY_CATEGORY_TEXT = 'Chwilowo nie mamy zestawów w tej kategorii.'
@@ -25,6 +28,13 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     description: 'Zestawy balonów z helem na roczek z cyfrą 1 i napisem. Dostawa w Szczecinie i okolicach, potwierdzenie zamówienia w 15 minut.',
     h1: 'Balony na roczek — Szczecin',
     intro: 'Gotowe zestawy balonów z helem na pierwsze urodziny: z cyfrą 1, imieniem dziecka i w wybranych kolorach. Dowozimy pod drzwi w Szczecinie i okolicach.',
+    seoText: {
+      paragraphs: [
+        'Pierwsze urodziny zdarzają się tylko raz, dlatego zestawy na roczek przygotowujemy tak, żeby dobrze wyglądały i na żywo, i na zdjęciach. Najczęściej podstawą jest duża foliowa cyfra 1 (96 cm) i balony lateksowe z helem. Mamy około 20 kolorów pastelowych, więc zestaw łatwo dopasujemy do motywu przyjęcia – różowego, błękitnego, beżowego czy zielono-złotego.',
+        'Każdy zestaw z tej strony możesz zmienić: inne kolory, inna cyfra, dodatkowe balony albo mniejsza wersja. Wystarczy napisać, czego potrzebujesz. Jeśli roczek łączycie z chrztem, przygotujemy też większą dekorację balonową – girlandę, ściankę do zdjęć albo kolumny – z montażem i demontażem w cenie na terenie Szczecina.',
+        'Balony na roczek dowozimy po całym Szczecinie i okolicy: do Polic, Mierzyna, Dobrej i Gryfina. Po wcześniejszym uzgodnieniu przywieziemy je nawet wcześnie rano, żeby czekały na solenizanta, zanim się obudzi. Balony lateksowe z helem trzymają się minimum 1–2 dni, foliowe od 3 do 7 dni – spokojnie wystarczy na przyjęcie i sesję zdjęciową.',
+      ],
+    },
   },
   {
     slug: 'balony-na-18',
@@ -73,6 +83,13 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     description: 'Girlandy, ścianki i dekoracje balonowe na urodziny, komunię, wesele i eventy firmowe w Szczecinie. Potwierdzenie w 15 minut.',
     h1: 'Dekoracje balonowe — Szczecin',
     intro: 'Girlandy balonowe, ścianki i fotościanki na urodziny, komunię, wesele i eventy firmowe. Przygotowujemy je w Szczecinie i okolicach pod Twoją salę i kolorystykę.',
+    seoText: {
+      paragraphs: [
+        'Dekoracje balonowe w Szczecinie robimy na każdą okazję: urodziny, roczek, 18-tkę, chrzest, komunię, wesele, baby shower i otwarcie firmy. Przygotowujemy ścianki balonowe do zdjęć, girlandy, łuki, kolumny i duże cyfry – zawsze pod konkretne miejsce, kolory i motyw przyjęcia.',
+        'Często przygotowujemy ścianki na 18-tkę, ścianki na chrzest i roczek oraz dekoracje na komunię. Girlanda balonowa świetnie sprawdzi się też jako tło do zdjęć w domu albo w restauracji. Wystarczy opisać, czego potrzebujesz, i podesłać inspiracje – przygotujemy indywidualny projekt i wycenę. Pracujemy na sprawdzonych, mocnych balonach, więc dekoracja dobrze wygląda przez całą imprezę.',
+        'Na terenie Szczecina montaż i demontaż są w cenie: przyjeżdżamy, ustawiamy dekorację i zabieramy ją po imprezie. Do Polic, Mierzyna, Dobrej, Gryfina i innych miejscowości w okolicy też dojedziemy – wtedy koszt dojazdu doliczamy indywidualnie. Na większe eventy i terminy w sezonie komunijnym prosimy o kontakt z wyprzedzeniem, żeby zarezerwować datę.',
+      ],
+    },
   },
   {
     slug: 'male-zestawy-balonow',

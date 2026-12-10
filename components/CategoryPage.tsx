@@ -96,6 +96,21 @@ export default async function CategoryPage({ slug }: { slug: string }) {
           <h1 className="cat-title">{page.h1}</h1>
           <p className="cat-intro">{page.intro}</p>
 
+          {/* Longer text, collapsed. Native <details>: every paragraph is in
+              the server HTML from the start; the toggle needs no JS and
+              swaps «Czytaj więcej» / «Zwiń» in CSS (globals.css, .cat-more). */}
+          {page.seoText && (
+            <details className="cat-more">
+              <summary>
+                <span className="cat-more-open">Czytaj więcej</span>
+                <span className="cat-more-close">Zwiń</span>
+              </summary>
+              {page.seoText.paragraphs.map((p, i) => (
+                <p key={i} className="cat-intro">{p}</p>
+              ))}
+            </details>
+          )}
+
           <nav className="filters cat-switch" aria-label="Kategorie">
             {switchPages.map(c => (
               <Link
