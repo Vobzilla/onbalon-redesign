@@ -2,6 +2,7 @@ import Image from 'next/image'
 // Same file as the header logo (see Header.tsx).
 import logo from '@/assets/logo.webp'
 import type { Category } from '@/data/products'
+import { BUSINESS, HOURS_TEXT } from '@/lib/business'
 
 // «Okazje» column: footer label and page of each category, in footer order.
 const OCCASIONS: { category: Category; label: string; href: string }[] = [
@@ -48,6 +49,14 @@ export default function Footer({ categories }: { categories?: Category[] | null 
               <IgIcon />
             </a>
           </div>
+          {/* Shop address, phone and hours (lib/business.ts). The tel: link
+              is picked up by ContactClickTracker like the header one. */}
+          <address className="footer-nap">
+            <span>{BUSINESS.address.street}</span>
+            <span>{BUSINESS.address.postalCode} {BUSINESS.address.city}</span>
+            <a href={`tel:${BUSINESS.phoneE164}`}>tel. {BUSINESS.phoneDisplay}</a>
+            <span className="footer-nap-hours">{HOURS_TEXT.join(' · ')}</span>
+          </address>
         </div>
 
         <div className="footer-col">

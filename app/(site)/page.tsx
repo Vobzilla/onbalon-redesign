@@ -16,6 +16,7 @@ import HowItWorks from "@/components/HowItWorks";
 import { getActiveCategories, getActiveProducts } from "@/lib/products";
 import { getCurrentFeature, resolveFeature } from "@/lib/seasonal";
 import type { HeroFeature } from "@/components/SeasonalFeature";
+import { storeJsonLd } from "@/lib/business";
 
 const TITLE = "Balony z helem Szczecin — dostawa i dekoracje | On.balon";
 const DESCRIPTION =
@@ -85,6 +86,11 @@ export default async function Home() {
 
   return (
     <>
+      {/* Local business data for search (lib/business.ts). */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd()) }}
+      />
       <AnnounceBanner />
       <Header />
 

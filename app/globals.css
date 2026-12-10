@@ -2234,6 +2234,33 @@ a.show-more-btn {
   color: white;
 }
 
+.footer-nap {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-style: normal;
+  font-size: .82rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, .7);
+}
+
+.footer-nap a {
+  align-self: flex-start;
+  color: rgba(255, 255, 255, .85);
+  font-weight: 600;
+  transition: color var(--transition);
+}
+
+.footer-nap a:hover {
+  color: #c9a0ee;
+}
+
+.footer-nap-hours {
+  margin-top: 4px;
+  color: rgba(255, 255, 255, .55);
+}
+
 .footer-col-title {
   font-family: var(--font-sans);
   font-size: .67rem;
