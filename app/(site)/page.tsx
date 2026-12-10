@@ -13,7 +13,7 @@ import FAQ from "@/components/FAQ";
 import Footer from "@/components/Footer";
 import Reviews from "@/components/Reviews";
 import HowItWorks from "@/components/HowItWorks";
-import { getActiveCategories, getActiveProducts } from "@/lib/products";
+import { getActiveCategories, getActiveProducts, toCardProduct } from "@/lib/products";
 import { getCurrentFeature, resolveFeature } from "@/lib/seasonal";
 import type { HeroFeature } from "@/components/SeasonalFeature";
 import { storeJsonLd } from "@/lib/business";
@@ -96,7 +96,9 @@ export default async function Home() {
 
       <main style={{ position: "relative", zIndex: 1 }}>
         <Hero feature={feature} />
-        <ProductsSection products={products} />
+        {/* Every active product (the tabs, «Pokaż więcej» and the counters
+            work on the whole list in the browser), but only the card fields. */}
+        <ProductsSection products={products.map(toCardProduct)} />
         <HowItWorks />
         <Reviews />
         <FAQ />

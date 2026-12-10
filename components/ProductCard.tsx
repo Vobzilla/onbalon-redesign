@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { CATEGORY_PILL_CLASS } from '@/lib/categories'
-import type { ProductWithDetails } from '@/lib/products'
+import type { CardProduct } from '@/lib/products'
 import { useCart } from '@/context/CartContext'
 import { track, gaItems, trackMeta, metaContents } from '@/lib/track'
 import { showAddedToCart } from '@/components/AddedToCartSheet'
@@ -31,7 +31,7 @@ export function useAddToCart(source: 'catalog' | 'category') {
   const [added, setAdded] = useState<number | null>(null)
   const { addItem } = useCart()
 
-  function handleAdd(e: React.MouseEvent, product: ProductWithDetails) {
+  function handleAdd(e: React.MouseEvent, product: CardProduct) {
     e.preventDefault()
     e.stopPropagation()
     addItem(product)
@@ -47,9 +47,9 @@ export function useAddToCart(source: 'catalog' | 'category') {
 }
 
 type Props = {
-  product: ProductWithDetails
+  product: CardProduct
   added: boolean
-  onAdd: (e: React.MouseEvent, product: ProductWithDetails) => void
+  onAdd: (e: React.MouseEvent, product: CardProduct) => void
   onOpen?: () => void
   // Load eagerly with high priority (next/image `priority`): for the cards
   // that are the page's largest image above the fold.

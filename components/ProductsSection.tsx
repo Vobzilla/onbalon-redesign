@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import { CATEGORIES, type Category } from '@/data/products'
-import type { ProductWithDetails } from '@/lib/products'
+import type { CardProduct } from '@/lib/products'
 import Link from 'next/link'
 import ProductCard, { useAddToCart, CARD_SIZES_HOME } from '@/components/ProductCard'
 import { categoryPagePath } from '@/lib/categories'
@@ -13,10 +13,10 @@ const PAGE_SIZE = 6
 // round and round; within a category the products keep their sortOrder, and a
 // category that has run out is skipped. Deterministic (no randomness), so the
 // server render and the browser agree. Category tabs keep the plain order.
-function mixByCategory(products: ProductWithDetails[]): ProductWithDetails[] {
+function mixByCategory(products: CardProduct[]): CardProduct[] {
   const queues = CATEGORIES.map(cat => products.filter(p => p.category === cat))
   const known = new Set<string>(CATEGORIES)
-  const mixed: ProductWithDetails[] = []
+  const mixed: CardProduct[] = []
   for (let i = 0; queues.some(q => i < q.length); i++) {
     for (const q of queues) if (i < q.length) mixed.push(q[i])
   }
@@ -24,7 +24,7 @@ function mixByCategory(products: ProductWithDetails[]): ProductWithDetails[] {
   return mixed.concat(products.filter(p => !known.has(p.category)))
 }
 
-type Props = { products: ProductWithDetails[] }
+type Props = { products: CardProduct[] }
 
 export default function ProductsSection({ products }: Props) {
   const [selectedFilter, setSelectedFilter] = useState<Category | null>(null)

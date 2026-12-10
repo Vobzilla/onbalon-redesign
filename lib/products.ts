@@ -22,6 +22,15 @@ export type ProductWithDetails = {
   colorVariants: ColorVariant[];
 };
 
+// What a catalog card reads (ProductCard), and with it the cart line, the order
+// and the add_to_cart / AddToCart events. The home page sends only this to the
+// browser — not description/contents/includes/colorVariants of every product.
+export type CardProduct = Pick<ProductWithDetails, "id" | "name" | "category" | "price" | "image">;
+
+export function toCardProduct(p: ProductWithDetails): CardProduct {
+  return { id: p.id, name: p.name, category: p.category, price: p.price, image: p.image };
+}
+
 function toProduct(row: {
   id: number;
   name: string;
